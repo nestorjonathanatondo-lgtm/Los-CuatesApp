@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#D86A3A">
+<meta name="theme-color" content="#6E7F3A">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Los Cuates">
@@ -17,9 +17,9 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
 <script src="./firebase-config.js"></script>
 <style>
-:root{--bg:#f8f5ee;--card:#fff;--shadow:12px 12px 24px #e6dfd1,-12px -12px 24px #ffffff;--shadow-in:inset 6px 6px 12px #e6dfd1,inset -6px -6px 12px #ffffff;--terra:#D86A3A;--verde:#4A7C59;--maiz:#E8C36A;--azul:#1e3a5f;--text:#1f1d1a}
+:root{--bg:#F7F2E4;--card:#FFFDF5;--shadow:10px 10px 22px #E3D9C3,-10px -10px 22px #FFFFFF;--shadow-in:inset 5px 5px 10px #E3D9C3,inset -5px -5px 10px #FFFFFF;--terra:#6E7F3A;--verde:#556B2F;--maiz:#C9922E;--azul:#1A1A1A;--rosa:#E9B7BC;--madera:#C8A165;--text:#1A1A1A}
 *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif}
-body{background:var(--bg);color:var(--text);background-image:radial-gradient(#e6dfd1 0.5px, transparent 0.5px);background-size:12px 12px}
+body{background:var(--bg);color:var(--text);background-image:radial-gradient(rgba(201,146,46,.10) 1px,transparent 1.4px),radial-gradient(rgba(110,127,58,.10) 1px,transparent 1.4px);background-size:22px 22px,22px 22px;background-position:0 0,11px 11px}
 #splash{position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .6s}
 .logo-circle{width:150px;height:150px;border-radius:50%;background:var(--card);box-shadow:var(--shadow);display:grid;place-items:center;animation:zoom 1.2s ease infinite alternate;padding:10px}
 .logo-circle img{width:100%;height:100%;object-fit:contain;border-radius:50%}
@@ -27,11 +27,11 @@ body{background:var(--bg);color:var(--text);background-image:radial-gradient(#e6
 .bar{width:220px;height:10px;background:#e6dfd1;border-radius:20px;overflow:hidden;margin-top:22px;box-shadow:var(--shadow-in)}
 .bar>div{height:100%;background:linear-gradient(90deg,var(--terra),var(--maiz));width:0%;transition:width .1s}
 .badge{margin-top:14px;background:var(--azul);color:#fff;padding:6px 14px;border-radius:20px;font-size:11px;letter-spacing:1px;font-weight:800}
-header{max-width:1100px;margin:0 auto;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100;background:rgba(248,245,238,.9);backdrop-filter:blur(12px)}
+header{max-width:1100px;margin:0 auto;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100;background:linear-gradient(180deg,#E9D9B8,#D9BE8E);background-image:repeating-linear-gradient(90deg,rgba(166,124,79,.14) 0 2px,transparent 2px 14px),linear-gradient(180deg,#EEDFBF,#D9BE8E);backdrop-filter:blur(12px);border-bottom:3px solid var(--madera)}
 .h-card{background:var(--card);box-shadow:var(--shadow);border-radius:18px;padding:10px 16px;display:flex;align-items:center;gap:10px;font-weight:800;font-size:13px}
 .h-card img{width:36px;height:36px;border-radius:50%;object-fit:cover}
 .grid{max-width:1100px;margin:0 auto;padding:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
-.card{background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:12px;transition:transform .2s}
+.card{background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:12px;transition:transform .2s;background-image:radial-gradient(rgba(201,146,46,.07) 1px,transparent 1.3px);background-size:16px 16px}
 .card:active{transform:scale(.98)}
 .card h3{font-size:16px;text-align:center}
 .emoji{font-size:58px;text-align:center;display:block;filter:drop-shadow(0 8px 12px rgba(0,0,0,.12))}
@@ -41,11 +41,11 @@ img.emoji{width:72px;height:72px;object-fit:cover;border-radius:12px;margin:0 au
 .qty button{width:36px;height:36px;border-radius:50%;border:none;background:var(--bg);box-shadow:var(--shadow);font-size:18px;font-weight:900;cursor:pointer}
 .qty button:active{box-shadow:var(--shadow-in)}
 .section{max-width:1100px;margin:20px auto;padding:0 14px}
-.box{background:var(--card);box-shadow:var(--shadow);border-radius:22px;padding:20px}
+.box{background:var(--card);box-shadow:var(--shadow);border-radius:22px;padding:20px;border-top:5px solid transparent;border-image:repeating-linear-gradient(90deg,var(--verde) 0 14px,var(--maiz) 14px 28px,var(--rosa) 28px 42px,var(--azul) 42px 48px) 1}
 #map{height:280px;border-radius:18px;box-shadow:var(--shadow-in);margin-top:12px}
 .cart{position:sticky;bottom:0;z-index:200;background:rgba(248,245,238,.92);backdrop-filter:blur(12px);padding:12px;border-top:1px solid #e6dfd1}
 .cart-inner{max-width:1100px;margin:0 auto;background:var(--card);box-shadow:var(--shadow);border-radius:20px;padding:14px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
-.btn{background:#A8431F;color:#fff;border:none;padding:14px 22px;border-radius:14px;font-weight:900;cursor:pointer;box-shadow:0 8px 18px rgba(168,67,31,.3)}
+.btn{background:#556B2F;color:#FFFDF5;border:none;padding:14px 22px;border-radius:14px;font-weight:900;cursor:pointer;box-shadow:0 8px 18px rgba(85,107,47,.3)}
 .btn:active{transform:scale(.96)}
 .btn2{background:var(--azul);color:#fff}
 input,select,textarea{width:100%;padding:12px 14px;border-radius:14px;border:none;background:var(--bg);box-shadow:var(--shadow-in);margin-top:8px;font-size:14px}
@@ -271,7 +271,7 @@ function loadAll(){
   document.getElementById('cfgNombre')&&(document.getElementById('cfgNombre').value=state.config.nombre);
   let colors=state.config.colors||{}; let texts=state.config.texts||{};
   const setConfigField=(id,value)=>{ const field=document.getElementById(id); if(field) field.value=value; };
-  setConfigField('cfgHeroTitle',texts.heroTitle||'LOS CUATES'); setConfigField('cfgHeroSubtitle',texts.heroSubtitle||''); setConfigField('cfgDeliveryTitle',texts.deliveryTitle||'📍 Entrega y Pago'); setConfigField('cfgExtrasTitle',texts.extrasTitle||'☕ Extras'); setConfigField('cfgColorTerra',colors.terra||'#D86A3A'); setConfigField('cfgColorAzul',colors.azul||'#1e3a5f'); setConfigField('cfgColorMaiz',colors.maiz||'#E8C36A'); applyVisualConfig();
+  setConfigField('cfgHeroTitle',texts.heroTitle||'LOS CUATES'); setConfigField('cfgHeroSubtitle',texts.heroSubtitle||''); setConfigField('cfgDeliveryTitle',texts.deliveryTitle||'📍 Entrega y Pago'); setConfigField('cfgExtrasTitle',texts.extrasTitle||'☕ Extras'); setConfigField('cfgColorTerra',colors.terra||'#6E7F3A'); setConfigField('cfgColorAzul',colors.azul||'#1A1A1A'); setConfigField('cfgColorMaiz',colors.maiz||'#C9922E'); applyVisualConfig();
   document.getElementById('cfgWA').value=state.config.wa;
   document.getElementById('cfgEmail').value=state.config.email;
   document.getElementById('cfgBanco').value=state.config.banco;
@@ -427,7 +427,7 @@ function delProd(i){ if(!confirm('¿Eliminar este tamal?')) return; let id=state
 function renderExtraAdmin(){ let cont=document.getElementById('extraList'); if(!cont) return; cont.innerHTML=''; state.extras.forEach((e,i)=>{ let d=document.createElement('div'); d.style.cssText='background:var(--bg);box-shadow:var(--shadow-in);border-radius:12px;padding:10px;margin-top:8px'; d.innerHTML=`<label>Nombre<input value="${(e.nombre||'').replace(/"/g,'&quot;')}" onchange="state.extras[${i}].nombre=this.value; saveAll(); renderExtras(); calc();"></label><label>Precio<input value="${e.precio||0}" type="number" step="0.5" onchange="state.extras[${i}].precio=parseFloat(this.value)||0; saveAll(); renderExtras(); calc();"></label><label>Costo<input value="${e.costo||0}" type="number" step="0.5" onchange="state.extras[${i}].costo=parseFloat(this.value)||0; saveAll(); renderExtras(); calc();"></label><label>Stock<input value="${e.stock||0}" type="number" onchange="state.extras[${i}].stock=parseInt(this.value)||0; saveAll(); renderExtras(); calc();"></label><button class="btn" style="background:#c0392b;margin-top:8px;width:100%;padding:8px" onclick="delExtra(${i})">Eliminar</button>`; cont.appendChild(d); }); }
 function addExtra(){ state.extras.push({id:'e'+Date.now(),nombre:'Nuevo extra',precio:25,costo:8,stock:100}); saveAll(); renderExtraAdmin(); renderExtras(); calc(); }
 function delExtra(i){ if(!confirm('¿Eliminar este extra?')) return; let id=state.extras[i].id; delete state.carrito[id]; state.extras.splice(i,1); saveAll(); renderExtraAdmin(); renderExtras(); calc(); }
-function applyVisualConfig(){ let c=state.config.colors||{}; let t=state.config.texts||{}; document.documentElement.style.setProperty('--terra',c.terra||'#D86A3A'); document.documentElement.style.setProperty('--azul',c.azul||'#1e3a5f'); document.documentElement.style.setProperty('--maiz',c.maiz||'#E8C36A'); let h=document.getElementById('heroTitleEl'); if(h) h.innerText=t.heroTitle||'Hoja de Plátano Premium'; let hs=document.getElementById('heroSubtitleEl'); if(hs) hs.innerText=t.heroSubtitle||'Hecho con masa nixtamalizada y guisos tradicionales'; let dt=document.getElementById('deliveryTitle'); if(dt) dt.innerText=t.deliveryTitle||'📍 Entrega y Pago'; let et=document.getElementById('extrasTitle'); if(et) et.innerText=t.extrasTitle||'☕ Extras'; let nb=document.getElementById('nombreNegocio'); if(nb) nb.innerText=state.config.nombre||'Los Cuates Tamales'; let eb=document.getElementById('estadoBadge'); if(eb) eb.innerText=(state.config.abierto===false?'🔴 CERRADO ':'🟢 ABIERTO ')+(state.config.horario||'07:00-12:00'); if(state.config.logoCuates){ let hl=document.getElementById('headerLogo'); if(hl) hl.src=state.config.logoCuates; let sl=document.getElementById('splashLogoCuates'); if(sl) sl.src=state.config.logoCuates; let pc=document.getElementById('prevCuates'); if(pc) pc.src=state.config.logoCuates; } if(state.config.logoJM){ let fj=document.getElementById('footerJM'); if(fj) fj.src=state.config.logoJM; let sj=document.getElementById('splashLogoJM'); if(sj) sj.src=state.config.logoJM; let pj=document.getElementById('prevJM'); if(pj) pj.src=state.config.logoJM; } }
+function applyVisualConfig(){ let c=state.config.colors||{}; let t=state.config.texts||{}; document.documentElement.style.setProperty('--terra',c.terra||'#6E7F3A'); document.documentElement.style.setProperty('--azul',c.azul||'#1A1A1A'); document.documentElement.style.setProperty('--maiz',c.maiz||'#C9922E'); let h=document.getElementById('heroTitleEl'); if(h) h.innerText=t.heroTitle||'Hoja de Plátano Premium'; let hs=document.getElementById('heroSubtitleEl'); if(hs) hs.innerText=t.heroSubtitle||'Hecho con masa nixtamalizada y guisos tradicionales'; let dt=document.getElementById('deliveryTitle'); if(dt) dt.innerText=t.deliveryTitle||'📍 Entrega y Pago'; let et=document.getElementById('extrasTitle'); if(et) et.innerText=t.extrasTitle||'☕ Extras'; let nb=document.getElementById('nombreNegocio'); if(nb) nb.innerText=state.config.nombre||'Los Cuates Tamales'; let eb=document.getElementById('estadoBadge'); if(eb) eb.innerText=(state.config.abierto===false?'🔴 CERRADO ':'🟢 ABIERTO ')+(state.config.horario||'07:00-12:00'); if(state.config.logoCuates){ let hl=document.getElementById('headerLogo'); if(hl) hl.src=state.config.logoCuates; let sl=document.getElementById('splashLogoCuates'); if(sl) sl.src=state.config.logoCuates; let pc=document.getElementById('prevCuates'); if(pc) pc.src=state.config.logoCuates; } if(state.config.logoJM){ let fj=document.getElementById('footerJM'); if(fj) fj.src=state.config.logoJM; let sj=document.getElementById('splashLogoJM'); if(sj) sj.src=state.config.logoJM; let pj=document.getElementById('prevJM'); if(pj) pj.src=state.config.logoJM; } }
 function saveVisual(){ state.config.colors={terra:document.getElementById('cfgColorTerra').value,azul:document.getElementById('cfgColorAzul').value,maiz:document.getElementById('cfgColorMaiz').value}; state.config.texts={heroTitle:document.getElementById('cfgHeroTitle').value,heroSubtitle:document.getElementById('cfgHeroSubtitle').value,deliveryTitle:document.getElementById('cfgDeliveryTitle').value,extrasTitle:document.getElementById('cfgExtrasTitle').value}; applyVisualConfig(); saveAll(); renderMenu(); renderExtras(); }
 function saveMarca(){ state.config.nombre=document.getElementById('cfgNombre').value||state.config.nombre; let urlC=document.getElementById('cfgLogoCuatesUrl').value; if(urlC) state.config.logoCuates=urlC; let urlJ=document.getElementById('cfgLogoJMUrl').value; if(urlJ) state.config.logoJM=urlJ; applyVisualConfig(); saveAll(); }
 function toggleSchedule(){ let enabled=document.getElementById('tipoPedido').value==='programado'; document.getElementById('scheduleFields').hidden=!enabled; }
