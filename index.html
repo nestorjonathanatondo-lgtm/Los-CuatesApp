@@ -297,7 +297,7 @@ function renderMenu(){
   state.productos.forEach(p=>{
     let cant=state.carrito[p.id]||0;
     let d=document.createElement('div'); d.className='card';
-    d.innerHTML=`${String(p.emoji||'🫔').startsWith('http')?`<img class="emoji" src="${p.emoji}" alt="${p.nombre}">`:`<span class="emoji">${p.emoji||'🫔'}</span>`}<h3 style="text-align:center">${p.nombre}</h3><div class="price">$${p.precio}</div><div class="qty"><button onclick="chg('${p.id}',-1)">−</button><span id="q-${p.id}" style="font-weight:900">${cant}</span><button onclick="chg('${p.id}',1)">+</button></div>`;
+    d.innerHTML=`${/^(\.|https?:|\/)/.test(String(p.emoji||''))?`<img class="emoji" src="${p.emoji}" alt="${p.nombre}">`:`<span class="emoji">${p.emoji||'🫔'}</span>`}<h3 style="text-align:center">${p.nombre}</h3><div class="price">$${p.precio}</div><div class="qty"><button onclick="chg('${p.id}',-1)">−</button><span id="q-${p.id}" style="font-weight:900">${cant}</span><button onclick="chg('${p.id}',1)">+</button></div>`;
     cont.appendChild(d);
   });
 }
