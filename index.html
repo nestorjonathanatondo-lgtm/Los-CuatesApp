@@ -30,14 +30,15 @@ body{background:var(--bg);color:var(--text);background-image:radial-gradient(#e6
 header{max-width:1100px;margin:0 auto;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100;background:rgba(248,245,238,.9);backdrop-filter:blur(12px)}
 .h-card{background:var(--card);box-shadow:var(--shadow);border-radius:18px;padding:10px 16px;display:flex;align-items:center;gap:10px;font-weight:800;font-size:13px}
 .h-card img{width:36px;height:36px;border-radius:50%;object-fit:cover}
-.grid{max-width:1100px;margin:0 auto;padding:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
-.card{background:var(--card);border-radius:26px;box-shadow:var(--shadow);padding:20px;transition:transform .2s}
+.grid{max-width:1100px;margin:0 auto;padding:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:12px;transition:transform .2s}
 .card:active{transform:scale(.98)}
+.card h3{font-size:16px;text-align:center}
 .emoji{font-size:58px;text-align:center;display:block;filter:drop-shadow(0 8px 12px rgba(0,0,0,.12))}
-img.emoji{width:140px;height:140px;object-fit:cover;border-radius:16px;margin:0 auto 8px}
-.price{font-size:22px;font-weight:900;text-align:center;margin:8px 0;color:var(--terra)}
-.qty{display:flex;justify-content:center;gap:14px;align-items:center;margin-top:12px}
-.qty button{width:48px;height:48px;border-radius:50%;border:none;background:var(--bg);box-shadow:var(--shadow);font-size:22px;font-weight:900;cursor:pointer}
+img.emoji{width:72px;height:72px;object-fit:cover;border-radius:12px;margin:0 auto 6px}
+.price{font-size:18px;font-weight:900;text-align:center;margin:4px 0;color:var(--terra)}
+.qty{display:flex;justify-content:center;gap:10px;align-items:center;margin-top:8px}
+.qty button{width:36px;height:36px;border-radius:50%;border:none;background:var(--bg);box-shadow:var(--shadow);font-size:18px;font-weight:900;cursor:pointer}
 .qty button:active{box-shadow:var(--shadow-in)}
 .section{max-width:1100px;margin:20px auto;padding:0 14px}
 .box{background:var(--card);box-shadow:var(--shadow);border-radius:22px;padding:20px}
