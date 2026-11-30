@@ -43,7 +43,7 @@ header{max-width:1100px;margin:0 auto;padding:14px 16px;display:flex;justify-con
 #map{height:280px;border-radius:18px;box-shadow:var(--shadow-in);margin-top:12px}
 .cart{position:sticky;bottom:0;z-index:200;background:rgba(248,245,238,.92);backdrop-filter:blur(12px);padding:12px;border-top:1px solid #e6dfd1}
 .cart-inner{max-width:1100px;margin:0 auto;background:var(--card);box-shadow:var(--shadow);border-radius:20px;padding:14px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
-.btn{background:var(--terra);color:#fff;border:none;padding:14px 22px;border-radius:14px;font-weight:900;cursor:pointer;box-shadow:0 8px 18px rgba(216,106,58,.3)}
+.btn{background:#A8431F;color:#fff;border:none;padding:14px 22px;border-radius:14px;font-weight:900;cursor:pointer;box-shadow:0 8px 18px rgba(168,67,31,.3)}
 .btn:active{transform:scale(.96)}
 .btn2{background:var(--azul);color:#fff}
 input,select,textarea{width:100%;padding:12px 14px;border-radius:14px;border:none;background:var(--bg);box-shadow:var(--shadow-in);margin-top:8px;font-size:14px}
@@ -74,15 +74,14 @@ input,select,textarea{width:100%;padding:12px 14px;border-radius:14px;border:non
 </head>
 <body>
 <div id="splash">
-  <div class="logo-circle"><img id="splashLogoCuates" src="data:image/png;base64,UklGRo5RAwBXRUJQVlA4WAoAAAAEAAAAPwYAPwYAVlA4IGRPAwAw5wqdASpABkAGPhkMhUIhBC57HwQYYSzgGiDjZhA8Qecfv36r8f/7R/1v8X8w3Jfeh7Z/D/5z/S" alt="Logo Los Cuates"></div>
-  <div style="margin-top:14px" class="logo-circle"><img id="splashLogoJM" src="data:image/png;base64,UklGRv7TAgBXRUJQVlA4WAoAAAAEAAAAPwYAPwYAVlA4INTRAgCQrAmdASpABkAGPhkMhUIhBDJFGQQYYSzgGmvjPuZ/GDxM5z5hvxt/un/R/yXzSck+B/r7wd/ff9f/nv+" alt="Logo JM"></div>
+  <div class="logo-circle"><img id="splashLogoCuates" src="./assets/logo-cuates.jpg" alt="Logo Los Cuates"></div>
+  <div style="margin-top:14px" class="logo-circle"><img id="splashLogoJM" src="./assets/logo-jm.jpg" alt="Logo JM"></div>
   <h2 style="margin-top:16px;font-weight:900;letter-spacing:1px;color:var(--azul)">LOS CUATES</h2>
-  <small>Tamales en Hoja de Plátano • Tradición Saltillo</small>
   <div class="bar"><div id="progress"></div></div>
 </div>
 
 <header>
-  <div class="h-card"><img id="headerLogo" src="data:image/png;base64,UklGRo5RAwBXRUJQVlA4WAoAAAAEAAAAPwYAPwYAVlA4IGRPAwAw5wqdASpABkAGPhkMhUIhBC57HwQYYSzgGiDjZhA8Qecfv36r8f/7R/1v8X8w3Jfeh7Z/D/5z/S" alt="Los Cuates"><span id="nombreNegocio">Los Cuates Tamales</span></div>
+  <div class="h-card"><img id="headerLogo" src="./assets/logo-cuates.jpg" alt="Los Cuates"><span id="nombreNegocio">Los Cuates Tamales</span></div>
   <div class="h-card" id="estadoBadge">🟢 ABIERTO 07:00-12:00</div>
 </header>
 
@@ -120,7 +119,7 @@ input,select,textarea{width:100%;padding:12px 14px;border-radius:14px;border:non
   <div class="box" id="ticketBox">
     <h3>🧾 Ticket Membretado con QR</h3>
     <div id="ticket" style="font-size:13px;white-space:pre-line;margin-top:10px;opacity:.85;background:var(--bg);box-shadow:var(--shadow-in);border-radius:14px;padding:14px">Aún no hay pedido.</div>
-    <div class="qrbox" style="margin-top:12px"><img id="qrImg" src="" style="display:none;width:160px;height:160px"><div id="qrInfo" style="font-size:11px;opacity:.7"></div></div>
+    <div class="qrbox" style="margin-top:12px"><img id="qrImg" src="" alt="Código QR del pedido" style="display:none;width:160px;height:160px"><div id="qrInfo" style="font-size:11px;opacity:.7"></div></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px">
       <button class="btn" onclick="sendWA()">WhatsApp <span id="waNumBtn">844-225-2582</span></button>
       <button class="btn btn2" onclick="sendEmail()">Email Comprobante</button>
@@ -132,13 +131,13 @@ input,select,textarea{width:100%;padding:12px 14px;border-radius:14px;border:non
 
 <div class="cart">
   <div class="cart-inner">
-    <div><b id="totalTamales">0 tamales</b> - Envío $<span id="envio">0</span> - <b>Total $<span id="total">0</span></b><br><small id="folio" style="opacity:.6">Folio: CUATES-PLAT-</small></div>
+    <div><b id="totalTamales">0 tamales</b> - Envío $<span id="envio">0</span> - <b>Total $<span id="total">0</span></b><br><small id="folio" style="color:#1f1d1a">Folio: CUATES-PLAT-</small></div>
     <button class="btn" onclick="document.getElementById('ticketBox').scrollIntoView({behavior:'smooth'})">Ver Ticket + QR</button>
   </div>
 </div>
 
 <div class="footer">
-  <img id="footerJM" class="jm-logo" src="data:image/png;base64,UklGRv7TAgBXRUJQVlA4WAoAAAAEAAAAPwYAPwYAVlA4INTRAgCQrAmdASpABkAGPhkMhUIhBDJFGQQYYSzgGmvjPuZ/GDxM5z5hvxt/un/R/yXzSck+B/r7wd/ff9f/nv+" alt="Logo JM">
+  <img id="footerJM" class="jm-logo" src="./assets/logo-jm.jpg" alt="Logo JM">
   <div style="margin-top:10px;font-weight:800">Hecho con ❤️ por JM Design</div>
   <div style="font-size:12px;opacity:.7;margin-top:6px"><span id="footerEmail">loscuates.tamales@gmail.com</span> • <span id="footerWA">WhatsApp 844-225-2582</span></div>
   <div style="font-size:10px;opacity:.5;margin-top:6px" id="footerBanco">Transferencia: BBVA - Titular: Los Cuates</div>
@@ -260,7 +259,7 @@ let state={productos:[
   {id:'pollo',nombre:'Pollo kg',stock:10,min:3,costo:85,prov:'Pollería'},
   {id:'puerco',nombre:'Puerco kg',stock:8,min:2,costo:110,prov:'Carnicería'},
   {id:'queso',nombre:'Queso Oaxaca kg',stock:5,min:1,costo:120,prov:'Cremería'}
-],lotes:[],clientes:[],gastos:[],config:{nombre:'Los Cuates Tamales',wa:'528442252582',email:'loscuates.tamales@gmail.com',banco:'BBVA',clabe:'012180012345678901',cuenta:'1234567890',titular:'Nestor Jonathan Atondo',concepto:'Tamales Los Cuates',instr:'Enviar comprobante a WhatsApp',showBanco:true,showQR:true,precioKm:25,terms:'Pedidos para eventos y domicilio sujetos a disponibilidad.'}};
+],lotes:[],clientes:[],gastos:[],config:{nombre:'Los Cuates Tamales',wa:'528442252582',email:'loscuates.tamales@gmail.com',banco:'BBVA',clabe:'012180012345678901',cuenta:'1234567890',titular:'Nestor Jonathan Atondo',concepto:'Tamales Los Cuates',instr:'Enviar comprobante a WhatsApp',showBanco:true,showQR:true,precioKm:25,terms:'Pedidos para eventos y domicilio sujetos a disponibilidad.',logoCuates:'./assets/logo-cuates.jpg',logoJM:'./assets/logo-jm.jpg'}};
 state.folio='CUATES-PLAT-'+Math.floor(1000+Math.random()*9000);
 document.getElementById('folio').innerText='Folio: '+state.folio;
 
