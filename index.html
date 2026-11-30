@@ -404,7 +404,7 @@ function initAdminTrigger(){
   el.addEventListener('mousedown',()=>{handleTap(); holdTimer=setTimeout(()=>{if(taps>=3) openAdmin()},800)});
   el.addEventListener('mouseup',()=>clearTimeout(holdTimer));
 }
-function handleTap(){ let now=Date.now(); if(now-lastTap<350){taps++}else{taps=1} lastTap=now; setTimeout(()=>{if(Date.now()-lastTap>1200)taps=0},1500); }
+function handleTap(){ let now=Date.now(); if(now-lastTap<700){taps++}else{taps=1} lastTap=now; setTimeout(()=>{if(Date.now()-lastTap>1500)taps=0},2000); }
 function openAdmin(){ let pw=prompt('Contraseña:'); if(pw!=='1a2b3c4d'){alert('Incorrecto');taps=0;return;} document.getElementById('adminModal').classList.add('active'); taps=0; }
 function closeAdmin(){ document.getElementById('adminModal').classList.remove('active'); }
 function tab(name){
