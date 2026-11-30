@@ -32,7 +32,7 @@ header .h-card{background:rgba(255,246,222,.95);color:#1A1A1A}
 .h-card{background:var(--card);box-shadow:var(--shadow);border-radius:18px;padding:10px 16px;display:flex;align-items:center;gap:10px;font-weight:800;font-size:13px}
 .h-card img{width:36px;height:36px;border-radius:50%;object-fit:cover}
 .grid{max-width:1100px;margin:0 auto;padding:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
-.card{background:#FFF6DE url('./assets/tex-manta3.jpg') center/300px repeat;color:#1A1A1A;border:2px solid #1A1A1A;border-radius:18px;box-shadow:6px 6px 0 #C9922E,10px 10px 22px rgba(120,80,30,.25);padding:12px;transition:transform .2s}
+.card{background:#FFF6DE url('./assets/tex-manta3.jpg') center/300px repeat;color:#1A1A1A;border:2px solid #1A1A1A;border-radius:18px;box-shadow:0 4px 14px rgba(0,0,0,.18);padding:12px;transition:transform .2s}
 .grid .card:nth-child(3n+1){background:#5E1F24 url('./assets/tex-vino.jpg') center/300px repeat;color:#FFF6DE;border-color:#1A1A1A}
 .grid .card:nth-child(3n+2){background:#3E4A2A url('./assets/tex-olivo.jpg') center/300px repeat;color:#FFF6DE;border-color:#1A1A1A}
 .grid .card:nth-child(3n+1) h3,.grid .card:nth-child(3n+2) h3{color:#FFF6DE}
@@ -43,10 +43,10 @@ header .h-card{background:rgba(255,246,222,.95);color:#1A1A1A}
 img.emoji{width:72px;height:72px;object-fit:cover;border-radius:12px;margin:0 auto 6px}
 .price{font-size:20px;font-weight:900;text-align:center;margin:4px auto;color:#1A1A1A;background:#E9B7BC;display:block;width:fit-content;padding:2px 12px;border-radius:10px;border:2px solid #1A1A1A}
 .qty{display:flex;justify-content:center;gap:10px;align-items:center;margin-top:8px}
-.qty button{width:36px;height:36px;border-radius:50%;border:none;background:var(--bg);box-shadow:var(--shadow);font-size:18px;font-weight:900;cursor:pointer}
+.qty button{width:36px;height:36px;border-radius:50%;border:none;background:#FFF6DE;box-shadow:0 2px 6px rgba(0,0,0,.2);font-size:18px;font-weight:900;cursor:pointer}
 .qty button:active{box-shadow:var(--shadow-in)}
 .section{max-width:1100px;margin:20px auto;padding:0 14px}
-.box{background:#FFF6DE url('./assets/tex-manta3.jpg') center/380px repeat;box-shadow:8px 8px 0 rgba(26,26,26,.9),12px 12px 24px rgba(120,80,30,.3);border:2px solid #1A1A1A;border-radius:18px;padding:20px;color:#1A1A1A}
+.box{background:#FFF6DE url('./assets/tex-manta3.jpg') center/380px repeat;box-shadow:0 4px 14px rgba(0,0,0,.18);border:2px solid #1A1A1A;border-radius:18px;padding:20px;color:#1A1A1A}
 .section:nth-of-type(3n+1) .box{background:#5E1F24 url('./assets/tex-vino.jpg') center/380px repeat;color:#FFF6DE}
 .section:nth-of-type(3n+2) .box{background:#3E4A2A url('./assets/tex-olivo.jpg') center/380px repeat;color:#FFF6DE}
 .section:nth-of-type(3n) .box{background:#1A1A1A url('./assets/tex-negro.jpg') center/380px repeat;color:#FFF6DE}
@@ -56,8 +56,8 @@ img.emoji{width:72px;height:72px;object-fit:cover;border-radius:12px;margin:0 au
 .section:nth-of-type(3n+1) .box input,.section:nth-of-type(3n+2) .box input,.section:nth-of-type(3n) .box input{background:#FFF6DE;color:#1A1A1A}
 #map{height:280px;border-radius:18px;box-shadow:var(--shadow-in);margin-top:12px}
 .cart{position:sticky;bottom:0;z-index:200;background:#1A1A1A url('./assets/tex-negro.jpg') center/380px repeat;padding:12px;border-top:4px solid #C9922E}
-.cart-inner{max-width:1100px;margin:0 auto;background:#FFF6DE;box-shadow:6px 6px 0 #C9922E;border:2px solid #1A1A1A;border-radius:16px;padding:14px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
-.btn{background:#1A1A1A;color:#FFF6DE;border:none;padding:14px 22px;border-radius:12px;font-weight:900;cursor:pointer;box-shadow:5px 5px 0 #C9922E}
+.cart-inner{max-width:1100px;margin:0 auto;background:#FFF6DE;box-shadow:0 4px 14px rgba(0,0,0,.25);border:2px solid #1A1A1A;border-radius:16px;padding:14px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+.btn{background:#1A1A1A;color:#FFF6DE;border:none;padding:14px 22px;border-radius:12px;font-weight:900;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.3)}
 .btn:active{transform:scale(.96)}
 .btn2{background:var(--azul);color:#fff}
 input,select,textarea{width:100%;padding:12px 14px;border-radius:14px;border:none;background:var(--bg);box-shadow:var(--shadow-in);margin-top:8px;font-size:14px}
