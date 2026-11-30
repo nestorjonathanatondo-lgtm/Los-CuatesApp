@@ -19,7 +19,7 @@
 <style>
 :root{--bg:#F7F2E4;--card:#FFFDF5;--shadow:10px 10px 22px #E3D9C3,-10px -10px 22px #FFFFFF;--shadow-in:inset 5px 5px 10px #E3D9C3,inset -5px -5px 10px #FFFFFF;--terra:#6E7F3A;--verde:#556B2F;--maiz:#C9922E;--azul:#1A1A1A;--rosa:#E9B7BC;--madera:#C8A165;--text:#1A1A1A}
 *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif}
-body{background:#EFE3CC linear-gradient(rgba(239,227,204,.45),rgba(239,227,204,.45)),url('./assets/tex-manta.jpg') center/300px repeat;color:var(--text)}
+body{background:#EFE3CC url('./assets/tex-manta3.jpg') center/420px repeat;color:#1A1A1A}
 #splash{position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .6s}
 .logo-circle{width:150px;height:150px;border-radius:50%;background:var(--card);box-shadow:var(--shadow);display:grid;place-items:center;animation:zoom 1.2s ease infinite alternate;padding:10px}
 .logo-circle img{width:100%;height:100%;object-fit:contain;border-radius:50%}
@@ -27,14 +27,16 @@ body{background:#EFE3CC linear-gradient(rgba(239,227,204,.45),rgba(239,227,204,.
 .bar{width:220px;height:10px;background:#e6dfd1;border-radius:20px;overflow:hidden;margin-top:22px;box-shadow:var(--shadow-in)}
 .bar>div{height:100%;background:linear-gradient(90deg,var(--terra),var(--maiz));width:0%;transition:width .1s}
 .badge{margin-top:14px;background:var(--azul);color:#fff;padding:6px 14px;border-radius:20px;font-size:11px;letter-spacing:1px;font-weight:800}
-header{max-width:1100px;margin:0 auto;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100;background:#D9B878 linear-gradient(rgba(217,184,120,.3),rgba(184,147,90,.3)),url('./assets/tex-pino.jpg') center/cover;backdrop-filter:blur(12px);border-bottom:4px solid #8A6A3B;box-shadow:0 6px 18px rgba(120,80,30,.35)}
+header{max-width:1100px;margin:0 auto;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100;background:#1A1A1A url('./assets/tex-negro.jpg') center/420px repeat;color:#FFF6DE;backdrop-filter:blur(12px);border-bottom:4px solid #C9922E;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+header .h-card{background:rgba(255,246,222,.95);color:#1A1A1A}
 .h-card{background:var(--card);box-shadow:var(--shadow);border-radius:18px;padding:10px 16px;display:flex;align-items:center;gap:10px;font-weight:800;font-size:13px}
 .h-card img{width:36px;height:36px;border-radius:50%;object-fit:cover}
 .grid{max-width:1100px;margin:0 auto;padding:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
-.card{background:#FFF6DE linear-gradient(rgba(255,246,222,.5),rgba(255,246,222,.5)),url('./assets/tex-manta.jpg') center/220px repeat;border:2px solid #D9B878;border-radius:18px;box-shadow:6px 6px 0 #C9922E,10px 10px 22px rgba(120,80,30,.25);padding:12px;transition:transform .2s}
-.grid .card:nth-child(3n+1){border-color:#6E7F3A;box-shadow:6px 6px 0 #556B2F,10px 10px 22px rgba(85,107,47,.25)}
-.grid .card:nth-child(3n+2){border-color:#C9922E;box-shadow:6px 6px 0 #C9922E,10px 10px 22px rgba(201,146,46,.25)}
-.grid .card:nth-child(3n){border-color:#D98A94;box-shadow:6px 6px 0 #E9B7BC,10px 10px 22px rgba(217,138,148,.25)}
+.card{background:#FFF6DE url('./assets/tex-manta3.jpg') center/300px repeat;color:#1A1A1A;border:2px solid #1A1A1A;border-radius:18px;box-shadow:6px 6px 0 #C9922E,10px 10px 22px rgba(120,80,30,.25);padding:12px;transition:transform .2s}
+.grid .card:nth-child(3n+1){background:#5E1F24 url('./assets/tex-vino.jpg') center/300px repeat;color:#FFF6DE;border-color:#1A1A1A}
+.grid .card:nth-child(3n+2){background:#3E4A2A url('./assets/tex-olivo.jpg') center/300px repeat;color:#FFF6DE;border-color:#1A1A1A}
+.grid .card:nth-child(3n+1) h3,.grid .card:nth-child(3n+2) h3{color:#FFF6DE}
+.grid .card:nth-child(3n+1) .qty button,.grid .card:nth-child(3n+2) .qty button{background:#FFF6DE;color:#1A1A1A}
 .card:active{transform:scale(.98)}
 .card h3{font-size:16px;text-align:center}
 .emoji{font-size:58px;text-align:center;display:block;filter:drop-shadow(0 8px 12px rgba(0,0,0,.12))}
@@ -44,13 +46,16 @@ img.emoji{width:72px;height:72px;object-fit:cover;border-radius:12px;margin:0 au
 .qty button{width:36px;height:36px;border-radius:50%;border:none;background:var(--bg);box-shadow:var(--shadow);font-size:18px;font-weight:900;cursor:pointer}
 .qty button:active{box-shadow:var(--shadow-in)}
 .section{max-width:1100px;margin:20px auto;padding:0 14px}
-.box{background:#FFF6DE linear-gradient(rgba(255,246,222,.5),rgba(255,246,222,.5)),url('./assets/tex-manta.jpg') center/260px repeat;box-shadow:8px 8px 0 rgba(26,26,26,.9),12px 12px 24px rgba(120,80,30,.3);border:2px solid #1A1A1A;border-top:8px solid #556B2F;border-radius:18px;padding:20px;color:#1A1A1A}
-.section:nth-of-type(3n+2) .box{border-top-color:#C9922E}
-.section:nth-of-type(3n) .box{border-top-color:#D98A94}
-.box h2,.box h3,.box label,.box p,.box span{color:#1A1A1A}
+.box{background:#FFF6DE url('./assets/tex-manta3.jpg') center/380px repeat;box-shadow:8px 8px 0 rgba(26,26,26,.9),12px 12px 24px rgba(120,80,30,.3);border:2px solid #1A1A1A;border-radius:18px;padding:20px;color:#1A1A1A}
+.section:nth-of-type(3n+1) .box{background:#5E1F24 url('./assets/tex-vino.jpg') center/380px repeat;color:#FFF6DE}
+.section:nth-of-type(3n+2) .box{background:#3E4A2A url('./assets/tex-olivo.jpg') center/380px repeat;color:#FFF6DE}
+.section:nth-of-type(3n) .box{background:#1A1A1A url('./assets/tex-negro.jpg') center/380px repeat;color:#FFF6DE}
+.box h2,.box h3,.box label,.box p{color:inherit}
+.box span{color:inherit}
 .box input,.box select,.box textarea{background:#FFFDF5;color:#1A1A1A}
+.section:nth-of-type(3n+1) .box input,.section:nth-of-type(3n+2) .box input,.section:nth-of-type(3n) .box input{background:#FFF6DE;color:#1A1A1A}
 #map{height:280px;border-radius:18px;box-shadow:var(--shadow-in);margin-top:12px}
-.cart{position:sticky;bottom:0;z-index:200;background:#1A1A1A;padding:12px;border-top:4px solid #C9922E}
+.cart{position:sticky;bottom:0;z-index:200;background:#1A1A1A url('./assets/tex-negro.jpg') center/380px repeat;padding:12px;border-top:4px solid #C9922E}
 .cart-inner{max-width:1100px;margin:0 auto;background:#FFF6DE;box-shadow:6px 6px 0 #C9922E;border:2px solid #1A1A1A;border-radius:16px;padding:14px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
 .btn{background:#1A1A1A;color:#FFF6DE;border:none;padding:14px 22px;border-radius:12px;font-weight:900;cursor:pointer;box-shadow:5px 5px 0 #C9922E}
 .btn:active{transform:scale(.96)}
