@@ -290,7 +290,7 @@ function loadAll(){
 let _syncTimer=null;
 function saveAll(){ localStorage.setItem('cuates_v8', JSON.stringify(state)); clearTimeout(_syncTimer); _syncTimer=setTimeout(syncRemoto,800); }
 async function syncRemoto(){ try{ let payload={cuates:{productos:state.productos,extras:state.extras,promos:state.promos,insumos:state.insumos,lotes:state.lotes,gastos:state.gastos,config:state.config}}; await fetch('/api/settings',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}); }catch(e){} }
-async function hydrateNeon(){ try{ let r=await fetch('/api/settings'); if(!r.ok)return; let remote=await r.json(); let data=remote.cuates||remote.contact||null; if(data){ if(data.productos) state.productos=data.productos; if(data.extras) state.extras=data.extras; if(data.promos) state.promos=data.promos; if(data.insumos) state.insumos=data.insumos; if(data.lotes) state.lotes=data.lotes; if(data.gastos) state.gastos=data.gastos; if(data.config) state.config={...state.config,...data.config}; localStorage.setItem('cuates_v8', JSON.stringify(state)); loadAll(); calc(); }}catch(e){} }
+async function hydrateNeon(){ try{ let r=await fetch('/api/settings'); if(!r.ok)return; let remote=await r.json(); let data=remote.cuates||remote.contact||null; if(data){ if(data.productos) state.productos=data.productos; if(data.extras) state.extras=data.extras; if(data.promos) state.promos=data.promos; if(data.insumos) state.insumos=data.insumos; if(data.lotes) state.lotes=data.lotes; if(data.gastos) state.gastos=data.gastos; if(data.config){ let cfg={...data.config}; if(!cfg.logoCuates) delete cfg.logoCuates; if(!cfg.logoJM) delete cfg.logoJM; state.config={...state.config,...cfg}; } localStorage.setItem('cuates_v8', JSON.stringify(state)); loadAll(); calc(); }}catch(e){} }
 
 function renderMenu(){
   let cont=document.getElementById('menu'); cont.innerHTML='';
@@ -451,6 +451,20 @@ function corteCaja(){ let ventas=parseFloat(document.getElementById('k-ventas').
 function renderDash(){ let hist=JSON.parse(localStorage.getItem('cuates_hist_v8')||'[]'); let hoy=new Date().toDateString(); let ventasHoy=hist.filter(h=>new Date(h.fecha).toDateString()===hoy).reduce((a,b)=>a+parseFloat(b.total||0),0); let tamHoy=hist.filter(h=>new Date(h.fecha).toDateString()===hoy).reduce((a,b)=>{ let sum=0; for(let k in b.items){ if(state.productos.find(p=>p.id===k)) sum+=b.items[k]; } return a+sum; },0); let ticketProm=hist.length? (hist.reduce((a,b)=>a+parseFloat(b.total||0),0)/hist.length):0; let gastos=state.gastos.reduce((a,b)=>a+b.monto,0); document.getElementById('k-ventas').innerText='$'+ventasHoy.toFixed(0); document.getElementById('k-tam').innerText=tamHoy; document.getElementById('k-ticket').innerText='$'+ticketProm.toFixed(0); document.getElementById('k-gan').innerText='$'+(ventasHoy-gastos).toFixed(0); let pl=document.getElementById('pedidosList'); if(pl){ let ult=hist.slice(0,10); pl.innerText=ult.length?ult.map(h=>`${h.folio||''} • ${h.cliente||''} • $${parseFloat(h.total||0).toFixed(0)} • ${new Date(h.fecha||Date.now()).toLocaleString()}`).join('\n'):'Sin pedidos todavía'; } }
 
 loadAll(); hydrateNeon(); calc(); initAdminTrigger(); setInterval(renderLotes,60000);
+
+(function hideSplash(){
+  const splash=document.getElementById('splash');
+  const bar=document.getElementById('progress');
+  if(!splash) return;
+  let p=0;
+  const iv=setInterval(()=>{ p=Math.min(100,p+8); if(bar) bar.style.width=p+'%'; },60);
+  setTimeout(()=>{
+    clearInterval(iv);
+    if(bar) bar.style.width='100%';
+    splash.style.opacity='0';
+    setTimeout(()=>{ splash.style.display='none'; },650);
+  },1400);
+})();
 
 setTimeout(()=>{
   try{
