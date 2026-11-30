@@ -100,13 +100,6 @@ input,select,textarea{width:100%;padding:12px 14px;border-radius:14px;border:non
 
 <div class="section">
   <div class="box">
-    <h3 id="extrasTitle">☕ Extras</h3>
-    <div id="extrasList"></div>
-  </div>
-</div>
-
-<div class="section">
-  <div class="box">
     <h3 id="deliveryTitle">📍 Entrega y Pago</h3>
     <input id="nombreCliente" placeholder="Tu nombre">
     <input id="dir" placeholder="Calle y colonia">
@@ -252,7 +245,7 @@ let state={productos:[
   {id:'queso',nombre:'Delicioso tamal de queso',desc:'Delicioso tamal de queso',precio:45,costo:18,stock:50,emoji:'./assets/prod-queso.jpg'},
   {id:'verde',nombre:'Pechuga de pollo en salsa verde',desc:'Pechuga de pollo en salsa verde',precio:50,costo:22,stock:40,emoji:'./assets/prod-verde.jpg'},
   {id:'rojo',nombre:'Rojo de pierna de puerco',desc:'Rojo de pierna de puerco',precio:50,costo:22,stock:40,emoji:'./assets/prod-rojo.jpg'},
-  {id:'mole',nombre:'Mole',desc:'Mole negro oaxaqueño con pollo',precio:55,costo:25,stock:30,emoji:'🍫'},
+  {id:'mole',nombre:'Champurrado',desc:'Champurrado',precio:25,costo:10,stock:30,emoji:'./assets/prod-champurrado.jpg'},
   {id:'dulce',nombre:'Dulce',desc:'Masa dulce con pasas hoja plátano',precio:40,costo:15,stock:30,emoji:'🍬'}
 ],extras:[
   {id:'champ',nombre:'Champurrado 12 Oz',precio:28,costo:10,stock:100},
@@ -306,7 +299,7 @@ function renderMenu(){
   });
 }
 function renderExtras(){
-  let cont=document.getElementById('extrasList'); cont.innerHTML='';
+  let cont=document.getElementById('extrasList'); if(!cont) return; cont.innerHTML='';
   state.extras.forEach(e=>{
     let cant=state.carrito[e.id]||0;
     cont.innerHTML+=`<label style="display:flex;justify-content:space-between;align-items:center;margin-top:8px"><span><input type=checkbox id="c-${e.id}" ${cant>0?'checked':''} onchange="toggleExtra('${e.id}')"> ${e.nombre}</span><span>$${e.precio}</span></label>`;
