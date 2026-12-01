@@ -64,6 +64,12 @@ input,select,textarea{width:100%;padding:12px 14px;border-radius:16px;border:1px
 .qrbox{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
 .qrbox img{border-radius:16px;box-shadow:var(--shadow);width:200px;height:200px}
 .toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#1A1A1A;color:#FFFDF5;padding:12px 20px;border-radius:16px;font-weight:800;z-index:500;display:none}
+.final-ticket{border:2px dashed #999;border-radius:16px;padding:16px;margin-top:12px;position:relative;overflow:hidden;background:#FFFDF5}
+.final-ticket .wm{position:absolute;top:52%;left:50%;transform:translate(-50%,-50%);width:170px;height:170px;object-fit:contain;opacity:.15;pointer-events:none}
+.final-ticket pre{font-family:monospace;font-size:12px;white-space:pre-wrap;word-wrap:break-word;position:relative;margin:8px 0}
+.final-ticket .terms{text-align:center;font-size:11px;margin-top:8px;position:relative}
+.final-ticket img.logo{width:70px;height:70px;border-radius:50%;object-fit:cover;margin:0 auto;display:block}
+.final-ticket h4,.final-ticket p{text-align:center;margin:4px 0}
 @media(max-width:480px){#estadoBadge{flex-direction:column;align-items:flex-start;gap:2px;line-height:1.2}}
 .cart-inner{max-width:1100px;margin:0 auto;background:#FFFDF5;box-shadow:0 4px 14px rgba(0,0,0,.08);border:1px solid #E3D9C3;border-radius:16px;padding:14px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
 .btn{background:#556B2F;color:#FFFDF5;border:none;padding:14px 22px;border-radius:16px;font-weight:900;cursor:pointer;box-shadow:0 3px 8px rgba(85,107,47,.3)}
@@ -137,6 +143,7 @@ input,select,textarea{width:100%;padding:12px 14px;border-radius:16px;border:non
     <h3>🧾 Ticket</h3>
     <div id="ticketHead" style="margin-top:10px;font-weight:800"></div>
     <div id="ticket" style="font-size:13px;white-space:pre-line;margin-top:10px;opacity:.85;background:var(--bg);box-shadow:var(--shadow-in);border-radius:16px;padding:14px">Aún no hay pedido.</div>
+    <div id="ticketStyled" class="final-ticket"></div>
     <div class="bank-block" id="bankBlock"></div>
     <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:800">Ver más detalles</summary><div id="ticketDetails" style="font-size:12px;margin-top:8px;opacity:.8"></div></details>
     <div class="qrbox" style="margin-top:16px"><img id="qrImg" src="" alt="Código QR del pedido" style="display:none"><div id="qrInfo" style="font-size:12px;font-weight:800"></div><div style="font-size:12px;opacity:.7">Escanea para verificar tu pedido</div></div>
@@ -386,6 +393,7 @@ function calc(){
   if(state.config.terms) ticket+=`\nTÉRMINOS: ${state.config.terms}\n`;
   if(promoAct) ticket+=`PROMO: ${promoAct.qr||promoAct.titulo} - Presenta QR\n`;
   document.getElementById('ticket').innerText=ticket;
+  let ts=document.getElementById('ticketStyled'); if(ts){ let terms=''; let mm=ticket.match(/TÉRMINOS: [^\n]*/); let body=ticket; if(mm){ terms=mm[0]; body=ticket.replace(mm[0],'').trim(); } ts.innerHTML=`<img class="logo" src="./assets/logo-cuates.jpg"><h4>${state.config.nombre}</h4><p>Folio: ${state.folio}</p><img class="wm" src="./assets/logo-cuates.jpg"><pre>${body.replace(/</g,'&lt;')}</pre><div class="terms">${terms.replace(/</g,'&lt;')}</div>`; }
   let th=document.getElementById('ticketHead'); if(th) th.innerHTML=`Folio: ${state.folio}<br>Fecha: ${new Date().toLocaleString()}`;
   let bb=document.getElementById('bankBlock'); if(bb) bb.innerHTML=state.config.showBanco?`<b>🏦 Pago por transferencia</b><br>Banco: ${state.config.banco}<br>CLABE: ${state.config.clabe}<br>Cuenta: ${state.config.cuenta}<br>Titular: ${state.config.titular}<br>Concepto: ${state.config.concepto} ${state.folio}<br>${state.config.instr}`:'';
   let td=document.getElementById('ticketDetails'); if(td) td.innerHTML=`Cliente: ${document.getElementById('nombreCliente').value||'(mostrador)'}<br>Dir: ${document.getElementById('dir').value||'(por definir)'}<br>Contacto: WA ${state.config.wa} • ${state.config.email}${state.config.terms?'<br>Términos: '+state.config.terms:''}`;
