@@ -47,7 +47,10 @@ img.emoji{width:96px;height:96px;object-fit:cover;border-radius:16px;margin:0 au
 .box{background:#FFFDF5;box-shadow:0 4px 14px rgba(0,0,0,.08);border:1px solid #E3D9C3;border-radius:16px;padding:24px;color:#1A1A1A}
 .box h2,.box h3,.box label,.box p,.box span{color:#1A1A1A}
 .box input,.box select,.box textarea{background:#FFFDF5;color:#1A1A1A}
-#map{height:280px;border-radius:16px;box-shadow:var(--shadow-in);margin-top:12px}
+#estadoBadge{flex-direction:column;align-items:flex-start;gap:1px;line-height:1.15;font-size:11px;padding:8px 12px}
+#estadoBadge span{display:block}
+#map{height:280px;border-radius:16px;box-shadow:var(--shadow-in);margin-top:12px;position:relative;z-index:0}
+#map .leaflet-pane,#map .leaflet-control,#map .leaflet-top,#map .leaflet-bottom{z-index:1 !important}
 .cart{position:static;background:rgba(247,242,228,.95);backdrop-filter:blur(12px);padding:16px 12px;border-top:1px solid #E3D9C3;margin-bottom:72px}
 .bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:300;background:#FFFDF5;border-top:1px solid #E3D9C3;display:flex;justify-content:space-around;padding:8px 0 calc(8px + env(safe-area-inset-bottom))}
 .bottom-nav button{background:none;border:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:800;color:#1A1A1A;cursor:pointer;min-width:44px;min-height:44px;justify-content:center}
@@ -131,7 +134,7 @@ input,select,textarea{width:100%;padding:12px 14px;border-radius:16px;border:non
 
 <div class="section">
   <div class="box" id="ticketBox">
-    <h3>🧾 Ticket Membretado con QR</h3>
+    <h3>🧾 Ticket</h3>
     <div id="ticketHead" style="margin-top:10px;font-weight:800"></div>
     <div id="ticket" style="font-size:13px;white-space:pre-line;margin-top:10px;opacity:.85;background:var(--bg);box-shadow:var(--shadow-in);border-radius:16px;padding:14px">Aún no hay pedido.</div>
     <div class="bank-block" id="bankBlock"></div>
@@ -345,7 +348,7 @@ function toggleExtra(id){
   let el=document.getElementById('q-'+id); if(el) el.textContent=state.carrito[id]||0;
   calc();
 }
-function calcKm(){ let km=parseFloat(document.getElementById('km').value||0); state.km=km; document.getElementById('distTxt').innerText=km? km+' km • $'+(km*state.config.precioKm).toFixed(0):''; calc(); }
+function calcKm(){ let km=parseFloat(document.getElementById('km').value||0); state.km=km; let envio=km<=0?0:Math.max(20,km*state.config.precioKm); document.getElementById('distTxt').innerText=km? km+' km • $'+envio.toFixed(0):''; calc(); }
 function calc(){
   let totalTam=0, subtotal=0;
   for(let id in state.carrito){
@@ -355,7 +358,7 @@ function calc(){
     subtotal+=prod.precio*cant;
     if(state.productos.find(p=>p.id===id)) totalTam+=cant;
   }
-  let envio=state.km*state.config.precioKm;
+  let envio=state.km<=0?0:Math.max(20,state.km*state.config.precioKm);
   let promoDesc=0;
   let promoAct=state.promos.find(p=>p.activa!==false);
   if(promoAct){
@@ -404,6 +407,7 @@ function guardarPedido(){
     hist.unshift(rec); if(hist.length>200) hist=hist.slice(0,200);
     localStorage.setItem('cuates_hist_v8',JSON.stringify(hist));
     fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({folio:state.folio,cliente,total,dir,items,km:state.km,fechaProgramada:state.pedidoProgramado||null,pagos:{wa:state.config.wa},terminos:state.config.terms})}).catch(()=>{});
+    if(cliente && cliente!=='(mostrador)') fetch('/api/customers',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:cliente,address:dir||null,notes:'Pedido '+state.folio})}).catch(()=>{});
     state.folio='CUATES-PLAT-'+Math.floor(1000+Math.random()*9000);
     let f=document.getElementById('folio'); if(f) f.innerText='Folio: '+state.folio;
     renderDash(); renderClientes();
@@ -422,9 +426,7 @@ function openGmaps(){ let d=document.getElementById('dir').value||'Chihuahua y C
 function sendWA(){ guardarPedido(); let ticket=document.getElementById('ticket').innerText; let url=`https://wa.me/${state.config.wa}?text=${encodeURIComponent('Hola '+state.config.nombre+'!\n'+ticket)}`; window.open(url,'_blank'); }
 function sendEmail(){ guardarPedido(); let ticket=document.getElementById('ticket').innerText; let subject=`Comprobante ${state.folio} - ${state.config.nombre}`; window.open(`mailto:${state.config.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(ticket)}`,'_blank'); }
 function copyBanco(){ let txt=`Banco: ${state.config.banco}\nCLABE: ${state.config.clabe}\nCuenta: ${state.config.cuenta}\nTitular: ${state.config.titular}\nConcepto: ${state.config.concepto} ${state.folio}\nTotal: ${document.getElementById('total').innerText}`; navigator.clipboard.writeText(txt).then(()=>{let t=document.getElementById('toast');t.innerText='¡Copiado! ✅';t.style.display='block';setTimeout(()=>t.style.display='none',2000);}); }
-function openTicket(){ let ticket=document.getElementById('ticket').innerText; let qr=document.getElementById('qrImg').src; let w=window.open('','_blank','width=400,height=700'); w.document.write(`<html><head><meta charset=utf-8><title>${state.folio}</title><style>body{font-family:monospace;padding:20px;max-width:380px;margin:0 auto} img{width:100%} .header{text-align:center}</style></head><body><div class="header"><h3>${state.config.nombre}</h3><p>Folio: ${state.folio}</p></div><pre>${ticket}</pre><img src="${qr}"></body></html>`); w.document.close(); }
-
-let taps=0,lastTap=0,holdTimer=null;
+function openTicket(){ let ticket=document.getElementById('ticket').innerText; let qr=document.getElementById('qrImg').src; let logo='./assets/logo-cuates.jpg'; let w=window.open('','_blank','width=400,height=700'); w.document.write(`<html><head><meta charset=utf-8><title>${state.folio}</title><style>body{font-family:monospace;padding:24px;max-width:380px;margin:0 auto;text-align:center;position:relative;word-wrap:break-word;overflow-wrap:break-word}img.logo{width:90px;height:90px;border-radius:50%;object-fit:cover;margin:0 auto;display:block}.wm{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:75%;opacity:.15;pointer-events:none;z-index:-1}pre{text-align:center;white-space:pre-wrap;word-wrap:break-word;margin:12px 0}img.qr{width:180px;height:180px;margin:12px auto;display:block}.ticket{border:2px dashed #999;padding:16px;margin-top:12px}</style></head><body><img class="wm" src="${logo}"><img class="logo" src="${logo}"><h3>${state.config.nombre}</h3><p>Folio: ${state.folio}</p><div class="ticket"><pre>${ticket}</pre><img class="qr" src="${qr}"></div></body></html>`); w.document.close(); }
 function initAdminTrigger(){
   let el=document.getElementById('footerJM');
   el.addEventListener('touchstart',()=>{handleTap(); holdTimer=setTimeout(()=>{if(taps>=3) openAdmin()},800)});
@@ -454,7 +456,13 @@ function delProd(i){ if(!confirm('¿Eliminar este tamal?')) return; let id=state
 function renderExtraAdmin(){ let cont=document.getElementById('extraList'); if(!cont) return; cont.innerHTML=''; state.extras.forEach((e,i)=>{ let d=document.createElement('div'); d.style.cssText='background:var(--bg);box-shadow:var(--shadow-in);border-radius:16px;padding:10px;margin-top:8px'; d.innerHTML=`<label>Nombre<input value="${(e.nombre||'').replace(/"/g,'&quot;')}" onchange="state.extras[${i}].nombre=this.value; saveAll(); renderExtras(); calc();"></label><label>Precio<input value="${e.precio||0}" type="number" step="0.5" onchange="state.extras[${i}].precio=parseFloat(this.value)||0; saveAll(); renderExtras(); calc();"></label><label>Costo<input value="${e.costo||0}" type="number" step="0.5" onchange="state.extras[${i}].costo=parseFloat(this.value)||0; saveAll(); renderExtras(); calc();"></label><label>Stock<input value="${e.stock||0}" type="number" onchange="state.extras[${i}].stock=parseInt(this.value)||0; saveAll(); renderExtras(); calc();"></label><button class="btn" style="background:#c0392b;margin-top:8px;width:100%;padding:8px" onclick="delExtra(${i})">Eliminar</button>`; cont.appendChild(d); }); }
 function addExtra(){ state.extras.push({id:'e'+Date.now(),nombre:'Nuevo extra',precio:25,costo:8,stock:100}); saveAll(); renderExtraAdmin(); renderExtras(); calc(); }
 function delExtra(i){ if(!confirm('¿Eliminar este extra?')) return; let id=state.extras[i].id; delete state.carrito[id]; state.extras.splice(i,1); saveAll(); renderExtraAdmin(); renderExtras(); calc(); }
-function applyVisualConfig(){ let c=state.config.colors||{}; let t=state.config.texts||{}; document.documentElement.style.setProperty('--terra',c.terra||'#6E7F3A'); document.documentElement.style.setProperty('--azul',c.azul||'#1A1A1A'); document.documentElement.style.setProperty('--maiz',c.maiz||'#C9922E'); let h=document.getElementById('heroTitleEl'); if(h) h.innerText=t.heroTitle||'Hoja de Plátano Premium'; let hs=document.getElementById('heroSubtitleEl'); if(hs) hs.innerText=t.heroSubtitle||'Hecho con masa nixtamalizada y guisos tradicionales'; let dt=document.getElementById('deliveryTitle'); if(dt) dt.innerText=t.deliveryTitle||'📍 Entrega y Pago'; let et=document.getElementById('extrasTitle'); if(et) et.innerText=t.extrasTitle||'☕ Extras'; let nb=document.getElementById('nombreNegocio'); if(nb) nb.innerText=state.config.nombre||'Los Cuates Tamales'; let eb=document.getElementById('estadoBadge'); if(eb) eb.innerHTML=state.config.abierto===false?`🔴<span>CERRADO</span><span>Próximamente ${state.config.horario||'07:00'}</span>`:`🟢<span>ABIERTO</span><span>${state.config.horario||'07:00-12:00'}</span>`; if(state.config.logoCuates){ let hl=document.getElementById('headerLogo'); if(hl) hl.src=state.config.logoCuates; let sl=document.getElementById('splashLogoCuates'); if(sl) sl.src=state.config.logoCuates; let pc=document.getElementById('prevCuates'); if(pc) pc.src=state.config.logoCuates; } if(state.config.logoJM){ let fj=document.getElementById('footerJM'); if(fj) fj.src=state.config.logoJM; let sj=document.getElementById('splashLogoJM'); if(sj) sj.src=state.config.logoJM; let pj=document.getElementById('prevJM'); if(pj) pj.src=state.config.logoJM; } }
+function updateEstado(){ let eb=document.getElementById('estadoBadge'); if(!eb) return; let now=new Date(); let day=now.getDay(); let mins=now.getHours()*60+now.getMinutes(); let open=false, range='07:00-12:00', next='07:00';
+if(day>=1&&day<=5){ range='07:00-12:00'; open=mins>=420&&mins<720; next='07:00'; }
+else if(day===6){ range='08:00-12:00'; open=mins>=480&&mins<720; next='08:00'; }
+else { open=false; next='07:00'; }
+if(open){ eb.innerHTML=`🟢<span>ABIERTO</span><span>${range}</span>`; }
+else { let prox = (day>=1&&day<=5&&mins<420)?'07:00':(day===6&&mins<480)?'08:00':'Próximamente '+next; eb.innerHTML=`🔴<span>CERRADO</span><span>${prox}</span>`; } }
+function applyVisualConfig(){ let c=state.config.colors||{}; let t=state.config.texts||{}; document.documentElement.style.setProperty('--terra',c.terra||'#6E7F3A'); document.documentElement.style.setProperty('--azul',c.azul||'#1A1A1A'); document.documentElement.style.setProperty('--maiz',c.maiz||'#C9922E'); let h=document.getElementById('heroTitleEl'); if(h) h.innerText=t.heroTitle||'Hoja de Plátano Premium'; let hs=document.getElementById('heroSubtitleEl'); if(hs) hs.innerText=t.heroSubtitle||'Hecho con masa nixtamalizada y guisos tradicionales'; let dt=document.getElementById('deliveryTitle'); if(dt) dt.innerText=t.deliveryTitle||'📍 Entrega y Pago'; let et=document.getElementById('extrasTitle'); if(et) et.innerText=t.extrasTitle||'☕ Extras'; let nb=document.getElementById('nombreNegocio'); if(nb) nb.innerText=state.config.nombre||'Los Cuates Tamales'; updateEstado(); if(state.config.logoCuates){ let hl=document.getElementById('headerLogo'); if(hl) hl.src=state.config.logoCuates; let sl=document.getElementById('splashLogoCuates'); if(sl) sl.src=state.config.logoCuates; let pc=document.getElementById('prevCuates'); if(pc) pc.src=state.config.logoCuates; } if(state.config.logoJM){ let fj=document.getElementById('footerJM'); if(fj) fj.src=state.config.logoJM; let sj=document.getElementById('splashLogoJM'); if(sj) sj.src=state.config.logoJM; let pj=document.getElementById('prevJM'); if(pj) pj.src=state.config.logoJM; } }
 function saveVisual(){ state.config.colors={terra:document.getElementById('cfgColorTerra').value,azul:document.getElementById('cfgColorAzul').value,maiz:document.getElementById('cfgColorMaiz').value}; state.config.texts={heroTitle:document.getElementById('cfgHeroTitle').value,heroSubtitle:document.getElementById('cfgHeroSubtitle').value,deliveryTitle:document.getElementById('cfgDeliveryTitle').value,extrasTitle:document.getElementById('cfgExtrasTitle').value}; applyVisualConfig(); saveAll(); renderMenu(); renderExtras(); }
 function saveMarca(){ state.config.nombre=document.getElementById('cfgNombre').value||state.config.nombre; let urlC=document.getElementById('cfgLogoCuatesUrl').value; if(urlC) state.config.logoCuates=urlC; let urlJ=document.getElementById('cfgLogoJMUrl').value; if(urlJ) state.config.logoJM=urlJ; applyVisualConfig(); saveAll(); }
 function toggleSchedule(){ let enabled=document.getElementById('tipoPedido').value==='programado'; document.getElementById('scheduleFields').hidden=!enabled; }
@@ -479,7 +487,7 @@ function addGasto(){ let c=document.getElementById('gastoConcept').value; let m=
 function corteCaja(){ let ventas=parseFloat(document.getElementById('k-ventas').innerText.replace('$',''))||0; let gastos=state.gastos.reduce((a,b)=>a+b.monto,0); let utilidad=ventas-gastos; let cortes=JSON.parse(localStorage.getItem('cuates_cortes')||'[]'); cortes.unshift({fecha:new Date().toISOString(),ventas,gastos,utilidad}); localStorage.setItem('cuates_cortes',JSON.stringify(cortes)); alert(`Corte cerrado: Ventas $${ventas} - Gastos $${gastos} = Utilidad $${utilidad}`); document.getElementById('corteHist').innerHTML=cortes.slice(0,5).map(c=>`${new Date(c.fecha).toLocaleDateString()} Ventas $${c.ventas} Gastos $${c.gastos} Util $${c.utilidad}`).join('<br>'); }
 function renderDash(){ let hist=JSON.parse(localStorage.getItem('cuates_hist_v8')||'[]'); let hoy=new Date().toDateString(); let ventasHoy=hist.filter(h=>new Date(h.fecha).toDateString()===hoy).reduce((a,b)=>a+parseFloat(b.total||0),0); let tamHoy=hist.filter(h=>new Date(h.fecha).toDateString()===hoy).reduce((a,b)=>{ let sum=0; for(let k in b.items){ if(state.productos.find(p=>p.id===k)) sum+=b.items[k]; } return a+sum; },0); let ticketProm=hist.length? (hist.reduce((a,b)=>a+parseFloat(b.total||0),0)/hist.length):0; let gastos=state.gastos.reduce((a,b)=>a+b.monto,0); document.getElementById('k-ventas').innerText='$'+ventasHoy.toFixed(0); document.getElementById('k-tam').innerText=tamHoy; document.getElementById('k-ticket').innerText='$'+ticketProm.toFixed(0); document.getElementById('k-gan').innerText='$'+(ventasHoy-gastos).toFixed(0); let pl=document.getElementById('pedidosList'); if(pl){ let ult=hist.slice(0,10); pl.innerText=ult.length?ult.map(h=>`${h.folio||''} • ${h.cliente||''} • $${parseFloat(h.total||0).toFixed(0)} • ${new Date(h.fecha||Date.now()).toLocaleString()}`).join('\n'):'Sin pedidos todavía'; } }
 
-loadAll(); hydrateNeon(); calc(); initAdminTrigger(); setInterval(renderLotes,60000);
+loadAll(); hydrateNeon(); calc(); initAdminTrigger(); updateEstado(); setInterval(updateEstado,60000); setInterval(renderLotes,60000);
 
 (function hideSplash(){
   const splash=document.getElementById('splash');
