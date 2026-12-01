@@ -126,19 +126,13 @@ input,select,textarea{width:100%;padding:12px 14px;border-radius:16px;border:non
 
 <div class="section">
   <div class="box">
-    <h3>📅 Fechas especiales</h3>
-    <div id="fechasEspList" style="display:grid;gap:12px;margin-top:10px"></div>
-  </div>
-</div>
-
-<div class="section">
-  <div class="box">
     <h3 id="deliveryTitle">📍 Entrega y Pago</h3>
     <div class="field"><label for="nombreCliente">Tu nombre</label><input id="nombreCliente" placeholder="Ej. Juan Pérez"></div>
     <div class="field"><label for="dir">Calle y colonia</label><input id="dir" placeholder="Ej. Av. Juárez 123, Centro"></div>
     <div class="field"><label for="km">Distancia en km</label><div style="display:flex;gap:8px"><input id="km" type="number" step="0.1" placeholder="Ej. 2.5" style="flex:1"><button class="btn" style="padding:10px 14px" onclick="calcKm()">Calcular</button></div></div>
     <div id="map"></div>
     <div class="schedule-card"><label><b>¿Cuándo deseas recibirlo?</b><select id="tipoPedido" onchange="toggleSchedule()"><option value="ahora">Lo antes posible</option><option value="programado">Programado</option></select></label><div id="scheduleFields" hidden><input id="fechaPedido" type="datetime-local"></div></div>
+    <div id="recordatorioFechas" style="display:none;background:#FFF3CD;border:1px solid #C9922E;border-radius:14px;padding:12px;margin-top:10px;font-size:13px;font-weight:700"></div>
     <div class="terms-card" id="termsPreview"></div>
     <div style="display:flex;gap:8px;margin-top:10px"><button class="btn btn2" onclick="openGmaps()">Abrir en Google Maps</button><span id="distTxt" style="font-size:12px;align-self:center"></span></div>
     <div class="pagos-preview" id="pagosPreviewFooter"></div>
@@ -284,6 +278,8 @@ input,select,textarea{width:100%;padding:12px 14px;border-radius:16px;border:non
         <button class="btn" onclick="addFechaEsp()">+ Agregar fecha</button>
       </div>
       <div id="feList" style="margin-top:12px"></div>
+      <button class="btn" style="width:100%;margin-top:12px" onclick="marcarPuntoVenta()">📍 Marcar punto de venta en el mapa</button>
+      <div style="font-size:12px;opacity:.7;margin-top:6px">Toca este botón y luego toca el mapa en el lugar exacto donde vendes. El logo quedará fijo ahí.</div>
       <h4 style="margin-top:18px">📋 Pedidos programados / apartados</h4>
       <div id="pedProgList" style="margin-top:8px"></div>
     </div>
@@ -413,7 +409,7 @@ function calc(){
   if(state.config.terms) ticket+=`\nTÉRMINOS: ${state.config.terms}\n`;
   if(promoAct) ticket+=`PROMO: ${promoAct.qr||promoAct.titulo} - Presenta QR\n`;
   document.getElementById('ticket').innerText=ticket;
-  let ts=document.getElementById('ticketStyled'); if(ts){ let terms=''; let mm=ticket.match(/TÉRMINOS: [^\n]*/); let body=ticket; if(mm){ terms=mm[0]; body=ticket.replace(mm[0],'').trim(); } ts.innerHTML=`<img class="logo" src="./assets/logo-cuates.jpg"><h4>${state.config.nombre}</h4><p>Folio: ${state.folio}</p><img class="wm" src="./assets/logo-cuates.jpg"><pre>${body.replace(/</g,'&lt;')}</pre><div class="terms">${terms.replace(/</g,'&lt;')}</div>`; }
+  let ts=document.getElementById('ticketStyled'); if(ts){ let terms=''; let mm=ticket.match(/TÉRMINOS: [^\n]*/); let body=ticket; if(mm){ terms=mm[0]; body=ticket.replace(mm[0],'').trim(); } checkRecordatorio(); ts.innerHTML=`<img class="logo" src="./assets/logo-cuates.jpg"><h4>${state.config.nombre}</h4><p>Folio: ${state.folio}</p><img class="wm" src="./assets/logo-cuates.jpg"><pre>${body.replace(/</g,'&lt;')}</pre><div class="terms">${terms.replace(/</g,'&lt;')}</div>`; }
   let th=document.getElementById('ticketHead'); if(th) th.innerHTML=`Folio: ${state.folio}<br>Fecha: ${new Date().toLocaleString()}`;
   let bb=document.getElementById('bankBlock'); if(bb) bb.innerHTML=state.config.showBanco?`<b>🏦 Pago por transferencia</b><br>Banco: ${state.config.banco}<br>CLABE: ${state.config.clabe}<br>Cuenta: ${state.config.cuenta}<br>Titular: ${state.config.titular}<br>Concepto: ${state.config.concepto} ${state.folio}<br>${state.config.instr}`:'';
   let td=document.getElementById('ticketDetails'); if(td) td.innerHTML=`Cliente: ${document.getElementById('nombreCliente').value||'(mostrador)'}<br>Dir: ${document.getElementById('dir').value||'(por definir)'}<br>Contacto: WA ${state.config.wa} • ${state.config.email}${state.config.terms?'<br>Términos: '+state.config.terms:''}`;
@@ -455,7 +451,8 @@ function sendWA(){ guardarPedido(); let ticket=document.getElementById('ticket')
 function sendEmail(){ guardarPedido(); let ticket=document.getElementById('ticket').innerText; let subject=`Comprobante ${state.folio} - ${state.config.nombre}`; window.open(`mailto:${state.config.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(ticket)}`,'_blank'); }
 function copyBanco(){ let txt=`Banco: ${state.config.banco}\nCLABE: ${state.config.clabe}\nCuenta: ${state.config.cuenta}\nTitular: ${state.config.titular}\nConcepto: ${state.config.concepto} ${state.folio}\nTotal: ${document.getElementById('total').innerText}`; navigator.clipboard.writeText(txt).then(()=>{let t=document.getElementById('toast');t.innerText='¡Copiado! ✅';t.style.display='block';setTimeout(()=>t.style.display='none',2000);}); }
 function openTicket(){ let ticket=document.getElementById('ticket').innerText; let qr=document.getElementById('qrImg').src; let logo='./assets/logo-cuates.jpg'; let terms=''; let m=ticket.match(/TÉRMINOS: [^\n]*/); if(m){ terms=m[0]; ticket=ticket.replace(m[0],'').trim(); } let w=window.open('','_blank','width=400,height=700'); w.document.write(`<html><head><meta charset=utf-8><title>${state.folio}</title><style>body{font-family:monospace;padding:24px;max-width:none;width:100%;margin:0 auto;text-align:left;box-sizing:border-box;position:relative;word-wrap:break-word;overflow-wrap:break-word}img.logo{width:90px;height:90px;border-radius:50%;object-fit:cover;margin:0 auto;display:block}h3,p{text-align:center}.ticket{border:2px dashed #999;padding:16px;margin-top:12px;position:relative;overflow:hidden}.wm{position:absolute;top:52%;left:50%;transform:translate(-50%,-50%);width:170px;height:170px;object-fit:contain;opacity:.15;pointer-events:none}pre{text-align:left;white-space:pre-wrap;word-wrap:break-word;margin:12px 0;position:relative}.terms{text-align:center;font-size:11px;margin-top:10px;position:relative}img.qr{width:180px;height:180px;margin:12px auto;display:block;position:relative}</style></head><body><img class="logo" src="${logo}"><h3>${state.config.nombre}</h3><p>Folio: ${state.folio}</p><div class="ticket"><img class="wm" src="${logo}"><pre>${ticket}</pre><div class="terms">${terms}</div><img class="qr" src="${qr}"></div></body></html>`); w.document.close(); }
-let taps=0,lastTap=0,holdTimer;
+let taps=0,lastTap=0,holdTimer,mapMode=false,mapRef=null,logoMarkerRef=null;
+function marcarPuntoVenta(){ mapMode=true; showToast('Toca el mapa en tu punto de venta'); document.getElementById('adminModal').classList.remove('active'); document.getElementById('map').scrollIntoView({behavior:'smooth'}); }
 function showToast(msg){ let el=document.getElementById('toast'); el.innerText=msg; el.style.display='block'; setTimeout(()=>el.style.display='none',2000); }
 function adminTap(){ let now=Date.now(); if(now-lastTap<2500){taps++}else{taps=1} lastTap=now; clearTimeout(holdTimer); if(taps>=3){ holdTimer=setTimeout(()=>{openAdmin()},2000); } setTimeout(()=>{if(Date.now()-lastTap>3000)taps=0},3200); }
 function initAdminTrigger(){}
@@ -492,6 +489,7 @@ function saveVisual(){ state.config.colors={terra:document.getElementById('cfgCo
 function saveMarca(){ state.config.nombre=document.getElementById('cfgNombre').value||state.config.nombre; let urlC=document.getElementById('cfgLogoCuatesUrl').value; if(urlC) state.config.logoCuates=urlC; let urlJ=document.getElementById('cfgLogoJMUrl').value; if(urlJ) state.config.logoJM=urlJ; applyVisualConfig(); saveAll(); }
 function fmtFecha(f){ try{ return new Date(f+'T12:00:00').toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long',year:'numeric'}); }catch(e){ return f; } }
 function getProgramadoText(){ try{ if(document.getElementById('tipoPedido').value!=='programado') return ''; let v=document.getElementById('fechaPedido').value; if(!v) return ''; let d=new Date(v); if(isNaN(d)) return ''; return 'Entrega programada: '+d.toLocaleString('es-MX',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}); }catch(e){ return ''; } }
+function checkRecordatorio(){ let el=document.getElementById('recordatorioFechas'); if(!el) return; let hoy=new Date(); hoy.setHours(0,0,0,0); let msgs=[]; (state.fechasEsp||[]).forEach(f=>{ if(f.activa===false) return; let d=new Date(f.fecha+'T12:00:00'); let diff=Math.round((d-hoy)/86400000); if(diff===1) msgs.push(`📅 Recordatorio: mañana es ${f.nombre} (${fmtFecha(f.fecha)}). ¡Aparta tus tamales!`); if(diff===2) msgs.push(`📅 Recordatorio: pasado mañana es ${f.nombre} (${fmtFecha(f.fecha)}). ¡Aparta tus tamales!`); }); if(msgs.length){ el.innerHTML=msgs.join('<br>'); el.style.display='block'; } else { el.style.display='none'; } }
 function renderFechasEsp(){ let cont=document.getElementById('fechasEspList'); if(!cont) return; let hoy=new Date().toISOString().slice(0,10); let list=(state.fechasEsp||[]).filter(f=>f.activa!==false && f.fecha>=hoy).sort((a,b)=>a.fecha.localeCompare(b.fecha)); cont.innerHTML=list.length?list.map(f=>`<div style="background:var(--bg);box-shadow:var(--shadow-in);border-radius:16px;padding:14px;display:flex;justify-content:space-between;align-items:center;gap:10px"><div><b>${f.nombre}</b><div style="font-size:13px;opacity:.8">${fmtFecha(f.fecha)}</div>${f.nota?`<div style="font-size:12px;opacity:.6">${f.nota}</div>`:''}</div><button class="btn" style="padding:10px 16px;white-space:nowrap" onclick="apartarFecha('${f.id}')">Apartar</button></div>`).join(''):'<div style="font-size:13px;opacity:.6">Sin fechas especiales próximas.</div>'; }
 function apartarFecha(id){ let f=(state.fechasEsp||[]).find(x=>x.id===id); if(!f) return; document.getElementById('tipoPedido').value='programado'; document.getElementById('fechaPedido').value=f.fecha+'T08:00'; toggleSchedule(); calc(); showToast('Apartado para '+fmtFecha(f.fecha)); document.getElementById('deliveryTitle').scrollIntoView({behavior:'smooth'}); }
 function renderPedProg(){ let cont=document.getElementById('pedProgList'); if(!cont) return; let hist=JSON.parse(localStorage.getItem('cuates_hist_v8')||'[]'); let list=hist.filter(h=>h.programado); cont.innerHTML=list.length?list.map(h=>`<div style="background:var(--bg);box-shadow:var(--shadow-in);border-radius:16px;padding:10px;margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b>${h.folio||''}</b> • ${h.cliente||''} • $${parseFloat(h.total||0).toFixed(0)}<div style="font-size:12px;opacity:.7">${h.programado}</div></div><button class="btn btn2" style="padding:6px 10px;background:#c0392b" onclick="delPedidoProg('${h.folio||''}')">Borrar</button></div>`).join(''):'<div style="font-size:12px;opacity:.6">Sin pedidos programados.</div>'; }
@@ -540,15 +538,16 @@ loadAll(); hydrateNeon(); calc(); renderFechasEsp(); initAdminTrigger(); updateE
 
 setTimeout(()=>{
   try{
-    let m=L.map('map',{zoomControl:false}).setView([25.438,-100.983],13);
+    let pv=(state.config&&state.config.puntoVenta)||{lat:25.438,lng:-100.983};
+    let m=L.map('map',{zoomControl:false}).setView([pv.lat,pv.lng],13); mapRef=m;
     L.control.zoom({position:'bottomright'}).addTo(m);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(m);
     let logoIcon=L.divIcon({html:'<img src="./assets/logo-cuates.jpg" style="width:48px;height:48px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.4)">',iconSize:[48,48],iconAnchor:[24,24],className:''});
-    L.marker([25.438,-100.983],{icon:logoIcon,interactive:false}).addTo(m).bindPopup('Los Cuates - punto de venta');
+    logoMarkerRef=L.marker([pv.lat,pv.lng],{icon:logoIcon,interactive:false}).addTo(m).bindPopup('Los Cuates - punto de venta');
     let tamalIcon=L.divIcon({html:'<div style="font-size:32px">🫔</div>',iconSize:[40,40],iconAnchor:[20,20],className:''});
-    let marker=L.marker([25.438,-100.983],{icon:tamalIcon,draggable:true}).addTo(m).bindPopup('Tu dirección');
-    function setClient(latlng){ marker.setLatLng(latlng); let d=m.distance([25.438,-100.983],latlng)/1000; document.getElementById('km').value=d.toFixed(1); calcKm(); }
-    m.on('click',e=>setClient(e.latlng));
+    let marker=L.marker([pv.lat,pv.lng],{icon:tamalIcon,draggable:true}).addTo(m).bindPopup('Tu dirección');
+    function setClient(latlng){ marker.setLatLng(latlng); let d=m.distance([pv.lat,pv.lng],latlng)/1000; document.getElementById('km').value=d.toFixed(1); calcKm(); }
+    m.on('click',e=>{ if(mapMode){ mapMode=false; pv={lat:e.latlng.lat,lng:e.latlng.lng}; state.config.puntoVenta=pv; logoMarkerRef.setLatLng([pv.lat,pv.lng]); saveAll(); showToast('Punto de venta guardado'); return; } setClient(e.latlng); });
     marker.on('dragend',e=>setClient(e.target.getLatLng()));
   }catch(e){}
 },800);
