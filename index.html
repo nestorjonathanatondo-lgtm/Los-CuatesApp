@@ -439,16 +439,13 @@ let taps=0,lastTap=0,holdTimer;
 function showToast(msg){ let el=document.getElementById('toast'); el.innerText=msg; el.style.display='block'; setTimeout(()=>el.style.display='none',2000); }
 function initAdminTrigger(){
   let el=document.getElementById('footerJM');
+  if(!el) return;
   el.addEventListener('contextmenu',e=>e.preventDefault());
-  function press(e){ e.preventDefault(); handleTap(); if(taps>=3){ showToast('Mantén presionado 2 segundos'); holdTimer=setTimeout(()=>{openAdmin()},2000); } }
-  el.addEventListener('touchstart',press,{passive:false});
-  el.addEventListener('mousedown',press);
-  el.addEventListener('touchend',()=>clearTimeout(holdTimer));
-  el.addEventListener('mouseup',()=>clearTimeout(holdTimer));
-  el.addEventListener('touchcancel',()=>clearTimeout(holdTimer));
-  el.addEventListener('mouseleave',()=>clearTimeout(holdTimer));
+  el.addEventListener('pointerdown',e=>{ e.preventDefault(); let now=Date.now(); if(now-lastTap<900){taps++}else{taps=1} lastTap=now; setTimeout(()=>{if(Date.now()-lastTap>1800)taps=0},2000); if(taps>=3){ showToast('Mantén presionado 2 segundos'); holdTimer=setTimeout(()=>{openAdmin()},2000); } });
+  el.addEventListener('pointerup',()=>clearTimeout(holdTimer));
+  el.addEventListener('pointercancel',()=>clearTimeout(holdTimer));
+  el.addEventListener('pointerleave',()=>clearTimeout(holdTimer));
 }
-function handleTap(){ let now=Date.now(); if(now-lastTap<900){taps++}else{taps=1} lastTap=now; setTimeout(()=>{if(Date.now()-lastTap>1800)taps=0},2000); }
 function openAdmin(){ let pw=prompt('Contraseña:'); if(pw!=='1a2b3c4d'){alert('Incorrecto');taps=0;return;} document.getElementById('adminModal').classList.add('active'); taps=0; }
 function closeAdmin(){ document.getElementById('adminModal').classList.remove('active'); }
 function tab(name){
