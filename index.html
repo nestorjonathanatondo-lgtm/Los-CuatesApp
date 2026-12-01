@@ -89,7 +89,7 @@ input,select,textarea{width:100%;padding:12px 14px;border-radius:16px;border:non
 .qrbox{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
 .qrbox img{border-radius:16px;box-shadow:var(--shadow)}
 .footer{max-width:1100px;margin:30px auto;padding:20px;text-align:center}
-.footer .jm-logo{width:54px;height:54px;border-radius:50%;box-shadow:var(--shadow);cursor:pointer;transition:transform .2s;object-fit:cover;background:#000}
+.footer .jm-logo{width:54px;height:54px;border-radius:50%;box-shadow:var(--shadow);cursor:pointer;transition:transform .2s;object-fit:cover;background:#000;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .footer .jm-logo:active{transform:scale(1.2)}
 .pagos-preview{background:var(--bg);box-shadow:var(--shadow-in);border-radius:16px;padding:12px;font-size:12px;margin-top:10px}.schedule-card,.terms-card{margin-top:12px;padding:12px;border-radius:16px;background:var(--bg);box-shadow:var(--shadow-in)}
 </style>
@@ -148,10 +148,10 @@ input,select,textarea{width:100%;padding:12px 14px;border-radius:16px;border:non
     <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:800">Ver más detalles</summary><div id="ticketDetails" style="font-size:12px;margin-top:8px;opacity:.8"></div></details>
     <div class="qrbox" style="margin-top:16px"><img id="qrImg" src="" alt="Código QR del pedido" style="display:none"><div id="qrInfo" style="font-size:12px;font-weight:800"></div><div style="font-size:12px;opacity:.7">Escanea para verificar tu pedido</div></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px">
-      <button class="btn" onclick="sendWA()"><img src="./assets/icon-whatsapp-3d.png" alt="" style="width:22px;height:22px;vertical-align:middle"> WhatsApp <span id="waNumBtn">844-225-2582</span></button>
-      <button class="btn btn2" onclick="sendEmail()"><img src="./assets/icon-email-3d.png" alt="" style="width:22px;height:22px;vertical-align:middle"> Email</button>
-      <button class="btn" style="background:var(--verde)" onclick="copyBanco()"><img src="./assets/icon-copy-3d.png" alt="" style="width:22px;height:22px;vertical-align:middle"> Copiar datos</button>
-      <button class="btn" style="background:#222" onclick="openTicket()"><img src="./assets/icon-ticket-3d.png" alt="" style="width:22px;height:22px;vertical-align:middle"> Ver ticket</button>
+      <button class="btn" onclick="sendWA()"><img src="./assets/icon-whatsapp-3d.png" alt="" style="width:26px;height:26px;vertical-align:middle;filter:drop-shadow(0 0 3px rgba(255,255,255,.95)) drop-shadow(0 0 7px rgba(255,255,255,.6))"> WhatsApp <span id="waNumBtn">844-225-2582</span></button>
+      <button class="btn btn2" onclick="sendEmail()"><img src="./assets/icon-email-3d.png" alt="" style="width:26px;height:26px;vertical-align:middle;filter:drop-shadow(0 0 3px rgba(255,255,255,.95)) drop-shadow(0 0 7px rgba(255,255,255,.6))"> Email</button>
+      <button class="btn" style="background:var(--verde)" onclick="copyBanco()"><img src="./assets/icon-copy-3d.png" alt="" style="width:26px;height:26px;vertical-align:middle;filter:drop-shadow(0 0 3px rgba(255,255,255,.95)) drop-shadow(0 0 7px rgba(255,255,255,.6))"> Copiar datos</button>
+      <button class="btn" style="background:#222" onclick="openTicket()"><img src="./assets/icon-ticket-3d.png" alt="" style="width:26px;height:26px;vertical-align:middle;filter:drop-shadow(0 0 3px rgba(255,255,255,.95)) drop-shadow(0 0 7px rgba(255,255,255,.6))"> Ver ticket</button>
     </div>
   </div>
 </div>
@@ -165,14 +165,14 @@ input,select,textarea{width:100%;padding:12px 14px;border-radius:16px;border:non
 
 <div class="toast" id="toast"></div>
 <nav class="bottom-nav">
-  <button onclick="window.scrollTo({top:0,behavior:'smooth'})"><span>🏠</span>Inicio</button>
-  <button onclick="document.getElementById('menu').scrollIntoView({behavior:'smooth'})"><span>🫔</span>Menú</button>
-  <button onclick="document.getElementById('ticketBox').scrollIntoView({behavior:'smooth'})"><span>🧾</span>Pedido</button>
-  <button onclick="document.querySelector('.footer').scrollIntoView({behavior:'smooth'})"><span>📞</span>Contacto</button>
+  <button onclick="window.scrollTo({top:0,behavior:'smooth'})"><img src="./assets/nav-home-3d.png" alt="" style="width:26px;height:26px">Inicio</button>
+  <button onclick="document.getElementById('menu').scrollIntoView({behavior:'smooth'})"><img src="./assets/nav-menu-3d.png" alt="" style="width:26px;height:26px">Menú</button>
+  <button onclick="document.getElementById('ticketBox').scrollIntoView({behavior:'smooth'})"><img src="./assets/icon-ticket-3d.png" alt="" style="width:26px;height:26px">Pedido</button>
+  <button onclick="document.querySelector('.footer').scrollIntoView({behavior:'smooth'})"><img src="./assets/nav-contact-3d.png" alt="" style="width:26px;height:26px">Contacto</button>
 </nav>
 
 <div class="footer">
-  <img id="footerJM" class="jm-logo" src="./assets/logo-jm.jpg" alt="Logo JM">
+  <img id="footerJM" class="jm-logo" src="./assets/logo-jm.jpg" alt="Logo JM" oncontextmenu="return false" draggable="false">
   <div style="margin-top:10px;font-weight:800">Hecho con ❤️ por JM Design</div>
   <div style="font-size:12px;opacity:.7;margin-top:6px"><span id="footerEmail">loscuates.tamales@gmail.com</span> • <span id="footerWA">WhatsApp 844-225-2582</span></div>
   <div style="font-size:10px;opacity:.5;margin-top:6px" id="footerBanco">Transferencia: BBVA - Titular: Los Cuates</div>
@@ -434,10 +434,10 @@ function openGmaps(){ let d=document.getElementById('dir').value||'Chihuahua y C
 function sendWA(){ guardarPedido(); let ticket=document.getElementById('ticket').innerText; let url=`https://wa.me/${state.config.wa}?text=${encodeURIComponent('Hola '+state.config.nombre+'!\n'+ticket)}`; window.open(url,'_blank'); }
 function sendEmail(){ guardarPedido(); let ticket=document.getElementById('ticket').innerText; let subject=`Comprobante ${state.folio} - ${state.config.nombre}`; window.open(`mailto:${state.config.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(ticket)}`,'_blank'); }
 function copyBanco(){ let txt=`Banco: ${state.config.banco}\nCLABE: ${state.config.clabe}\nCuenta: ${state.config.cuenta}\nTitular: ${state.config.titular}\nConcepto: ${state.config.concepto} ${state.folio}\nTotal: ${document.getElementById('total').innerText}`; navigator.clipboard.writeText(txt).then(()=>{let t=document.getElementById('toast');t.innerText='¡Copiado! ✅';t.style.display='block';setTimeout(()=>t.style.display='none',2000);}); }
-function openTicket(){ let ticket=document.getElementById('ticket').innerText; let qr=document.getElementById('qrImg').src; let logo='./assets/logo-cuates.jpg'; let terms=''; let m=ticket.match(/TÉRMINOS: [^\n]*/); if(m){ terms=m[0]; ticket=ticket.replace(m[0],'').trim(); } let w=window.open('','_blank','width=400,height=700'); w.document.write(`<html><head><meta charset=utf-8><title>${state.folio}</title><style>body{font-family:monospace;padding:24px;max-width:380px;margin:0 auto;text-align:left;position:relative;word-wrap:break-word;overflow-wrap:break-word}img.logo{width:90px;height:90px;border-radius:50%;object-fit:cover;margin:0 auto;display:block}h3,p{text-align:center}.ticket{border:2px dashed #999;padding:16px;margin-top:12px;position:relative;overflow:hidden}.wm{position:absolute;top:52%;left:50%;transform:translate(-50%,-50%);width:170px;height:170px;object-fit:contain;opacity:.15;pointer-events:none}pre{text-align:left;white-space:pre-wrap;word-wrap:break-word;margin:12px 0;position:relative}.terms{text-align:center;font-size:11px;margin-top:10px;position:relative}img.qr{width:180px;height:180px;margin:12px auto;display:block;position:relative}</style></head><body><img class="logo" src="${logo}"><h3>${state.config.nombre}</h3><p>Folio: ${state.folio}</p><div class="ticket"><img class="wm" src="${logo}"><pre>${ticket}</pre><div class="terms">${terms}</div><img class="qr" src="${qr}"></div></body></html>`); w.document.close(); }
+function openTicket(){ let ticket=document.getElementById('ticket').innerText; let qr=document.getElementById('qrImg').src; let logo='./assets/logo-cuates.jpg'; let terms=''; let m=ticket.match(/TÉRMINOS: [^\n]*/); if(m){ terms=m[0]; ticket=ticket.replace(m[0],'').trim(); } let w=window.open('','_blank','width=400,height=700'); w.document.write(`<html><head><meta charset=utf-8><title>${state.folio}</title><style>body{font-family:monospace;padding:24px;max-width:none;width:100%;margin:0 auto;text-align:left;box-sizing:border-box;position:relative;word-wrap:break-word;overflow-wrap:break-word}img.logo{width:90px;height:90px;border-radius:50%;object-fit:cover;margin:0 auto;display:block}h3,p{text-align:center}.ticket{border:2px dashed #999;padding:16px;margin-top:12px;position:relative;overflow:hidden}.wm{position:absolute;top:52%;left:50%;transform:translate(-50%,-50%);width:170px;height:170px;object-fit:contain;opacity:.15;pointer-events:none}pre{text-align:left;white-space:pre-wrap;word-wrap:break-word;margin:12px 0;position:relative}.terms{text-align:center;font-size:11px;margin-top:10px;position:relative}img.qr{width:180px;height:180px;margin:12px auto;display:block;position:relative}</style></head><body><img class="logo" src="${logo}"><h3>${state.config.nombre}</h3><p>Folio: ${state.folio}</p><div class="ticket"><img class="wm" src="${logo}"><pre>${ticket}</pre><div class="terms">${terms}</div><img class="qr" src="${qr}"></div></body></html>`); w.document.close(); }
 function initAdminTrigger(){
   let el=document.getElementById('footerJM');
-  el.addEventListener('touchstart',()=>{handleTap(); holdTimer=setTimeout(()=>{if(taps>=3) openAdmin()},800)});
+  el.addEventListener('contextmenu',e=>e.preventDefault()); el.addEventListener('touchstart',()=>{handleTap(); holdTimer=setTimeout(()=>{if(taps>=3) openAdmin()},800)});
   el.addEventListener('touchend',()=>clearTimeout(holdTimer));
   el.addEventListener('mousedown',()=>{handleTap(); holdTimer=setTimeout(()=>{if(taps>=3) openAdmin()},800)});
   el.addEventListener('mouseup',()=>clearTimeout(holdTimer));
@@ -516,9 +516,13 @@ setTimeout(()=>{
     let m=L.map('map',{zoomControl:false}).setView([25.438,-100.983],13);
     L.control.zoom({position:'bottomright'}).addTo(m);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(m);
-    let icon=L.divIcon({html:'<img src="./assets/logo-cuates.jpg" style="width:48px;height:48px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.4)">',iconSize:[48,48],iconAnchor:[24,24],className:''});
-    let marker=L.marker([25.438,-100.983],{icon}).addTo(m).bindPopup('Base Los Cuates');
-    m.on('click',e=>{ marker.setLatLng(e.latlng); let d=m.distance([25.438,-100.983],e.latlng)/1000; document.getElementById('km').value=d.toFixed(1); calcKm(); });
+    let logoIcon=L.divIcon({html:'<img src="./assets/logo-cuates.jpg" style="width:48px;height:48px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.4)">',iconSize:[48,48],iconAnchor:[24,24],className:''});
+    L.marker([25.438,-100.983],{icon:logoIcon,interactive:false}).addTo(m).bindPopup('Los Cuates - punto de venta');
+    let tamalIcon=L.divIcon({html:'<div style="font-size:32px">🫔</div>',iconSize:[40,40],iconAnchor:[20,20],className:''});
+    let marker=L.marker([25.438,-100.983],{icon:tamalIcon,draggable:true}).addTo(m).bindPopup('Tu dirección');
+    function setClient(latlng){ marker.setLatLng(latlng); let d=m.distance([25.438,-100.983],latlng)/1000; document.getElementById('km').value=d.toFixed(1); calcKm(); }
+    m.on('click',e=>setClient(e.latlng));
+    marker.on('dragend',e=>setClient(e.target.getLatLng()));
   }catch(e){}
 },800);
 </script>
