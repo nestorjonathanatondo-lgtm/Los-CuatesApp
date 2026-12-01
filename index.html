@@ -126,6 +126,13 @@ input,select,textarea{width:100%;padding:12px 14px;border-radius:16px;border:non
 
 <div class="section">
   <div class="box">
+    <h3>📅 Fechas especiales</h3>
+    <div id="fechasEspList" style="display:grid;gap:12px;margin-top:10px"></div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="box">
     <h3 id="deliveryTitle">📍 Entrega y Pago</h3>
     <div class="field"><label for="nombreCliente">Tu nombre</label><input id="nombreCliente" placeholder="Ej. Juan Pérez"></div>
     <div class="field"><label for="dir">Calle y colonia</label><input id="dir" placeholder="Ej. Av. Juárez 123, Centro"></div>
@@ -190,6 +197,7 @@ input,select,textarea{width:100%;padding:12px 14px;border-radius:16px;border:non
       <button id="tb-inv" onclick="tab('inv')">Inventario</button>
       <button id="tb-lotes" onclick="tab('lotes')">Lotes</button>
       <button id="tb-cli" onclick="tab('cli')">Clientes</button>
+      <button id="tb-fechas" onclick="tab('fechas')">Fechas</button>
       <button id="tb-gastos" onclick="tab('gastos')">Corte</button>
     </div>
 
@@ -268,6 +276,16 @@ input,select,textarea{width:100%;padding:12px 14px;border-radius:16px;border:non
       <div id="cliList"></div>
     </div>
 
+    <div id="pane-fechas" style="display:none">
+      <div style="display:grid;gap:8px">
+        <input id="feNombre" placeholder="Nombre (ej. Día de la Candelaria)">
+        <input id="feFecha" type="date">
+        <input id="feNota" placeholder="Nota (ej. Aparta con tiempo)">
+        <button class="btn" onclick="addFechaEsp()">+ Agregar fecha</button>
+      </div>
+      <div id="feList" style="margin-top:12px"></div>
+    </div>
+
     <div id="pane-gastos" style="display:none">
       <div style="display:flex;gap:8px"><input id="gastoConcept" placeholder="Gas, hojas, etc"><input id="gastoMonto" type="number" placeholder="$" style="max-width:100px"><button class="btn" onclick="addGasto()">+ Gasto</button></div>
       <div id="gastosList" style="margin-top:12px"></div>
@@ -294,7 +312,7 @@ let state={productos:[
   {id:'pollo',nombre:'Pollo kg',stock:10,min:3,costo:85,prov:'Pollería'},
   {id:'puerco',nombre:'Puerco kg',stock:8,min:2,costo:110,prov:'Carnicería'},
   {id:'queso',nombre:'Queso Oaxaca kg',stock:5,min:1,costo:120,prov:'Cremería'}
-],lotes:[],clientes:[],gastos:[],config:{nombre:'Los Cuates Tamales',wa:'528442252582',email:'loscuates.tamales@gmail.com',banco:'BBVA',clabe:'012180012345678901',cuenta:'1234567890',titular:'Nestor Jonathan Atondo',concepto:'Tamales Los Cuates',instr:'Enviar comprobante a WhatsApp',showBanco:true,showQR:true,precioKm:25,terms:'Pedidos para eventos y domicilio sujetos a disponibilidad.',logoCuates:'./assets/logo-cuates.jpg',logoJM:'./assets/logo-jm.jpg'}};
+],lotes:[],clientes:[],gastos:[],fechasEsp:[{id:'candelaria',nombre:'Día de la Candelaria',fecha:'2027-02-02',nota:'Aparta tus tamales con tiempo',activa:true},{id:'navidad',nombre:'Navidad',fecha:'2026-12-24',nota:'Cena navideña en familia',activa:true},{id:'anonuevo',nombre:'Año Nuevo',fecha:'2026-12-31',nota:'Para recibir el año',activa:true},{id:'muertos',nombre:'Día de Muertos',fecha:'2027-11-02',nota:'Tradición en familia',activa:true}],config:{nombre:'Los Cuates Tamales',wa:'528442252582',email:'loscuates.tamales@gmail.com',banco:'BBVA',clabe:'012180012345678901',cuenta:'1234567890',titular:'Nestor Jonathan Atondo',concepto:'Tamales Los Cuates',instr:'Enviar comprobante a WhatsApp',showBanco:true,showQR:true,precioKm:25,terms:'Pedidos para eventos y domicilio sujetos a disponibilidad.',logoCuates:'./assets/logo-cuates.jpg',logoJM:'./assets/logo-jm.jpg'}};
 state.folio='CUATES-PLAT-'+Math.floor(1000+Math.random()*9000);
 document.getElementById('folio').innerText='Folio: '+state.folio;
 
@@ -324,8 +342,8 @@ function loadAll(){
 }
 let _syncTimer=null;
 function saveAll(){ localStorage.setItem('cuates_v8', JSON.stringify(state)); clearTimeout(_syncTimer); _syncTimer=setTimeout(syncRemoto,800); }
-async function syncRemoto(){ try{ let payload={cuates:{productos:state.productos,extras:state.extras,promos:state.promos,insumos:state.insumos,lotes:state.lotes,gastos:state.gastos,config:state.config}}; await fetch('/api/settings',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}); }catch(e){} }
-async function hydrateNeon(){ try{ let r=await fetch('/api/settings'); if(!r.ok)return; let remote=await r.json(); let data=remote.cuates||remote.contact||null; if(data){ if(data.productos) state.productos=data.productos; if(data.extras) state.extras=data.extras; if(data.promos) state.promos=data.promos; if(data.insumos) state.insumos=data.insumos; if(data.lotes) state.lotes=data.lotes; if(data.gastos) state.gastos=data.gastos; if(data.config){ let cfg={...data.config}; if(!cfg.logoCuates) delete cfg.logoCuates; if(!cfg.logoJM) delete cfg.logoJM; state.config={...state.config,...cfg}; } localStorage.setItem('cuates_v8', JSON.stringify(state)); loadAll(); calc(); }}catch(e){} }
+async function syncRemoto(){ try{ let payload={cuates:{productos:state.productos,extras:state.extras,promos:state.promos,insumos:state.insumos,lotes:state.lotes,gastos:state.gastos,fechasEsp:state.fechasEsp,config:state.config}}; await fetch('/api/settings',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}); }catch(e){} }
+async function hydrateNeon(){ try{ let r=await fetch('/api/settings'); if(!r.ok)return; let remote=await r.json(); let data=remote.cuates||remote.contact||null; if(data){ if(data.productos) state.productos=data.productos; if(data.extras) state.extras=data.extras; if(data.promos) state.promos=data.promos; if(data.insumos) state.insumos=data.insumos; if(data.lotes) state.lotes=data.lotes; if(data.gastos) state.gastos=data.gastos; if(data.fechasEsp) state.fechasEsp=data.fechasEsp; if(data.config){ let cfg={...data.config}; if(!cfg.logoCuates) delete cfg.logoCuates; if(!cfg.logoJM) delete cfg.logoJM; state.config={...state.config,...cfg}; } localStorage.setItem('cuates_v8', JSON.stringify(state)); loadAll(); calc(); }}catch(e){} }
 
 function renderMenu(){
   let cont=document.getElementById('menu'); cont.innerHTML='';
@@ -377,7 +395,7 @@ function calc(){
   document.getElementById('totalTamales').innerText=totalTam+' tamales hoja plátano';
   document.getElementById('envio').innerText=envio.toFixed(0);
   document.getElementById('total').innerText=total.toFixed(0);
-  let ticket=`${state.config.nombre} - Hoja Plátano\nFolio: ${state.folio}\nFecha: ${new Date().toLocaleString()}\nCliente: ${document.getElementById('nombreCliente').value||'(mostrador)'}\nDir: ${document.getElementById('dir').value||'(por definir)'}\n\n`;
+  let ticket=`${state.config.nombre} - Hoja Plátano\nFolio: ${state.folio}\nFecha: ${new Date().toLocaleString()}\nCliente: ${document.getElementById('nombreCliente').value||'(mostrador)'}\nDir: ${document.getElementById('dir').value||'(por definir)'}\n${getProgramadoText()}\n`;
   for(let id in state.carrito){
     let cant=state.carrito[id];
     let prod=state.productos.find(p=>p.id===id) || state.extras.find(e=>e.id===id);
@@ -411,7 +429,7 @@ function guardarPedido(){
     let total=parseFloat(document.getElementById('total').innerText||0);
     let cliente=document.getElementById('nombreCliente').value||'(mostrador)';
     let dir=document.getElementById('dir').value||'';
-    let rec={folio:state.folio,fecha:new Date().toISOString(),cliente,total,items,dir,km:state.km,ticket:document.getElementById('ticket').innerText};
+    let rec={folio:state.folio,fecha:new Date().toISOString(),cliente,total,items,dir,km:state.km,programado:getProgramadoText()||null,ticket:document.getElementById('ticket').innerText};
     hist.unshift(rec); if(hist.length>200) hist=hist.slice(0,200);
     localStorage.setItem('cuates_hist_v8',JSON.stringify(hist));
     fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({folio:state.folio,cliente,total,dir,items,km:state.km,fechaProgramada:state.pedidoProgramado||null,pagos:{wa:state.config.wa},terminos:state.config.terms})}).catch(()=>{});
@@ -452,6 +470,7 @@ function tab(name){
   if(name==='prod'){ renderProdAdmin(); renderExtraAdmin(); }
   if(name==='cli') renderClientes();
   if(name==='gastos') renderGastos();
+  if(name==='fechas') renderFechasAdmin();
   if(name==='lotes') renderLotes();
 }
 function renderProdAdmin(){ let cont=document.getElementById('prodList'); if(!cont) return; cont.innerHTML=''; state.productos.forEach((p,i)=>{ let d=document.createElement('div'); d.style.cssText='background:var(--bg);box-shadow:var(--shadow-in);border-radius:16px;padding:10px;margin-top:8px'; d.innerHTML=`<label>Nombre<input value="${(p.nombre||'').replace(/"/g,'&quot;')}" onchange="state.productos[${i}].nombre=this.value; saveAll(); renderMenu(); calc();"></label><label>Descripción<input value="${(p.desc||'').replace(/"/g,'&quot;')}" onchange="state.productos[${i}].desc=this.value; saveAll(); renderMenu(); calc();"></label><label>Precio<input value="${p.precio||0}" type="number" step="0.5" onchange="state.productos[${i}].precio=parseFloat(this.value)||0; saveAll(); renderMenu(); calc();"></label><label>Costo<input value="${p.costo||0}" type="number" step="0.5" onchange="state.productos[${i}].costo=parseFloat(this.value)||0; saveAll(); renderMenu(); calc();"></label><label>Stock<input value="${p.stock||0}" type="number" onchange="state.productos[${i}].stock=parseInt(this.value)||0; saveAll(); renderMenu(); calc();"></label><label>Emoji o imagen URL<input value="${(p.emoji||'').replace(/"/g,'&quot;')}" onchange="state.productos[${i}].emoji=this.value; saveAll(); renderMenu(); calc();"></label><button class="btn" style="background:#c0392b;margin-top:8px;width:100%;padding:8px" onclick="delProd(${i})">Eliminar</button>`; cont.appendChild(d); }); }
@@ -469,6 +488,14 @@ else { let prox = (day>=1&&day<=5&&mins<420)?'07:00':(day===6&&mins<480)?'08:00'
 function applyVisualConfig(){ let c=state.config.colors||{}; let t=state.config.texts||{}; document.documentElement.style.setProperty('--terra',c.terra||'#6E7F3A'); document.documentElement.style.setProperty('--azul',c.azul||'#1A1A1A'); document.documentElement.style.setProperty('--maiz',c.maiz||'#C9922E'); let h=document.getElementById('heroTitleEl'); if(h) h.innerText=t.heroTitle||'Hoja de Plátano Premium'; let hs=document.getElementById('heroSubtitleEl'); if(hs) hs.innerText=t.heroSubtitle||'Hecho con masa nixtamalizada y guisos tradicionales'; let dt=document.getElementById('deliveryTitle'); if(dt) dt.innerText=t.deliveryTitle||'📍 Entrega y Pago'; let et=document.getElementById('extrasTitle'); if(et) et.innerText=t.extrasTitle||'☕ Extras'; let nb=document.getElementById('nombreNegocio'); if(nb) nb.innerText=state.config.nombre||'Los Cuates Tamales'; updateEstado(); if(state.config.logoCuates){ let hl=document.getElementById('headerLogo'); if(hl) hl.src=state.config.logoCuates; let sl=document.getElementById('splashLogoCuates'); if(sl) sl.src=state.config.logoCuates; let pc=document.getElementById('prevCuates'); if(pc) pc.src=state.config.logoCuates; } if(state.config.logoJM){ let fj=document.getElementById('footerJM'); if(fj) fj.src=state.config.logoJM; let sj=document.getElementById('splashLogoJM'); if(sj) sj.src=state.config.logoJM; let pj=document.getElementById('prevJM'); if(pj) pj.src=state.config.logoJM; } }
 function saveVisual(){ state.config.colors={terra:document.getElementById('cfgColorTerra').value,azul:document.getElementById('cfgColorAzul').value,maiz:document.getElementById('cfgColorMaiz').value}; state.config.texts={heroTitle:document.getElementById('cfgHeroTitle').value,heroSubtitle:document.getElementById('cfgHeroSubtitle').value,deliveryTitle:document.getElementById('cfgDeliveryTitle').value,extrasTitle:document.getElementById('cfgExtrasTitle').value}; applyVisualConfig(); saveAll(); renderMenu(); renderExtras(); }
 function saveMarca(){ state.config.nombre=document.getElementById('cfgNombre').value||state.config.nombre; let urlC=document.getElementById('cfgLogoCuatesUrl').value; if(urlC) state.config.logoCuates=urlC; let urlJ=document.getElementById('cfgLogoJMUrl').value; if(urlJ) state.config.logoJM=urlJ; applyVisualConfig(); saveAll(); }
+function fmtFecha(f){ try{ return new Date(f+'T12:00:00').toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long',year:'numeric'}); }catch(e){ return f; } }
+function getProgramadoText(){ try{ if(document.getElementById('tipoPedido').value!=='programado') return ''; let v=document.getElementById('fechaPedido').value; if(!v) return ''; let d=new Date(v); if(isNaN(d)) return ''; return 'Entrega programada: '+d.toLocaleString('es-MX',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}); }catch(e){ return ''; } }
+function renderFechasEsp(){ let cont=document.getElementById('fechasEspList'); if(!cont) return; let hoy=new Date().toISOString().slice(0,10); let list=(state.fechasEsp||[]).filter(f=>f.activa!==false && f.fecha>=hoy).sort((a,b)=>a.fecha.localeCompare(b.fecha)); cont.innerHTML=list.length?list.map(f=>`<div style="background:var(--bg);box-shadow:var(--shadow-in);border-radius:16px;padding:14px;display:flex;justify-content:space-between;align-items:center;gap:10px"><div><b>${f.nombre}</b><div style="font-size:13px;opacity:.8">${fmtFecha(f.fecha)}</div>${f.nota?`<div style="font-size:12px;opacity:.6">${f.nota}</div>`:''}</div><button class="btn" style="padding:10px 16px;white-space:nowrap" onclick="apartarFecha('${f.id}')">Apartar</button></div>`).join(''):'<div style="font-size:13px;opacity:.6">Sin fechas especiales próximas.</div>'; }
+function apartarFecha(id){ let f=(state.fechasEsp||[]).find(x=>x.id===id); if(!f) return; document.getElementById('tipoPedido').value='programado'; document.getElementById('fechaPedido').value=f.fecha+'T08:00'; toggleSchedule(); calc(); showToast('Apartado para '+fmtFecha(f.fecha)); document.getElementById('deliveryTitle').scrollIntoView({behavior:'smooth'}); }
+function renderFechasAdmin(){ let cont=document.getElementById('feList'); if(!cont) return; let list=[...(state.fechasEsp||[])].sort((a,b)=>a.fecha.localeCompare(b.fecha)); cont.innerHTML=list.length?list.map(f=>`<div style="background:var(--bg);box-shadow:var(--shadow-in);border-radius:16px;padding:10px;margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b>${f.nombre}</b> <span style="opacity:.7">${f.activa===false?'🔴':'🟢'}</span><div style="font-size:12px;opacity:.7">${fmtFecha(f.fecha)}${f.nota?' • '+f.nota:''}</div></div><div style="display:flex;gap:6px"><button class="btn" style="padding:6px 10px" onclick="toggleFechaEsp('${f.id}')">${f.activa===false?'Activar':'Pausar'}</button><button class="btn btn2" style="padding:6px 10px;background:#c0392b" onclick="delFechaEsp('${f.id}')">X</button></div></div>`).join(''):'<div style="font-size:12px;opacity:.6">Sin fechas. Agrega la primera.</div>'; }
+function addFechaEsp(){ let nombre=document.getElementById('feNombre').value.trim(); let fecha=document.getElementById('feFecha').value; let nota=document.getElementById('feNota').value.trim(); if(!nombre||!fecha){ showToast('Falta nombre o fecha'); return; } if(!state.fechasEsp) state.fechasEsp=[]; state.fechasEsp.push({id:'f'+Date.now(),nombre,fecha,nota,activa:true}); saveAll(); renderFechasAdmin(); renderFechasEsp(); document.getElementById('feNombre').value=''; document.getElementById('feFecha').value=''; document.getElementById('feNota').value=''; showToast('Fecha agregada'); }
+function delFechaEsp(id){ state.fechasEsp=(state.fechasEsp||[]).filter(f=>f.id!==id); saveAll(); renderFechasAdmin(); renderFechasEsp(); }
+function toggleFechaEsp(id){ let f=(state.fechasEsp||[]).find(x=>x.id===id); if(f){ f.activa=f.activa===false; saveAll(); renderFechasAdmin(); renderFechasEsp(); } }
 function toggleSchedule(){ let enabled=document.getElementById('tipoPedido').value==='programado'; document.getElementById('scheduleFields').hidden=!enabled; }
 function validateSchedule(){ let input=document.getElementById('fechaPedido'); if(document.getElementById('tipoPedido').value!=='programado'){ state.pedidoProgramado=null; return true; } let value=input.value; if(!value){ return false; } let date=new Date(value); let max=new Date(Date.now()+60*24*60*60*1000); return date>new Date() && date<max; }
 function saveTerms(){ state.config.terms=document.getElementById('cfgTerms').value; document.getElementById('termsPreview').innerText=state.config.terms; saveAll(); }
@@ -491,7 +518,7 @@ function addGasto(){ let c=document.getElementById('gastoConcept').value; let m=
 function corteCaja(){ let ventas=parseFloat(document.getElementById('k-ventas').innerText.replace('$',''))||0; let gastos=state.gastos.reduce((a,b)=>a+b.monto,0); let utilidad=ventas-gastos; let cortes=JSON.parse(localStorage.getItem('cuates_cortes')||'[]'); cortes.unshift({fecha:new Date().toISOString(),ventas,gastos,utilidad}); localStorage.setItem('cuates_cortes',JSON.stringify(cortes)); alert(`Corte cerrado: Ventas $${ventas} - Gastos $${gastos} = Utilidad $${utilidad}`); document.getElementById('corteHist').innerHTML=cortes.slice(0,5).map(c=>`${new Date(c.fecha).toLocaleDateString()} Ventas $${c.ventas} Gastos $${c.gastos} Util $${c.utilidad}`).join('<br>'); }
 function renderDash(){ let hist=JSON.parse(localStorage.getItem('cuates_hist_v8')||'[]'); let hoy=new Date().toDateString(); let ventasHoy=hist.filter(h=>new Date(h.fecha).toDateString()===hoy).reduce((a,b)=>a+parseFloat(b.total||0),0); let tamHoy=hist.filter(h=>new Date(h.fecha).toDateString()===hoy).reduce((a,b)=>{ let sum=0; for(let k in b.items){ if(state.productos.find(p=>p.id===k)) sum+=b.items[k]; } return a+sum; },0); let ticketProm=hist.length? (hist.reduce((a,b)=>a+parseFloat(b.total||0),0)/hist.length):0; let gastos=state.gastos.reduce((a,b)=>a+b.monto,0); document.getElementById('k-ventas').innerText='$'+ventasHoy.toFixed(0); document.getElementById('k-tam').innerText=tamHoy; document.getElementById('k-ticket').innerText='$'+ticketProm.toFixed(0); document.getElementById('k-gan').innerText='$'+(ventasHoy-gastos).toFixed(0); let pl=document.getElementById('pedidosList'); if(pl){ let ult=hist.slice(0,10); pl.innerText=ult.length?ult.map(h=>`${h.folio||''} • ${h.cliente||''} • $${parseFloat(h.total||0).toFixed(0)} • ${new Date(h.fecha||Date.now()).toLocaleString()}`).join('\n'):'Sin pedidos todavía'; } }
 
-loadAll(); hydrateNeon(); calc(); initAdminTrigger(); updateEstado(); setInterval(updateEstado,60000); setInterval(renderLotes,60000);
+loadAll(); hydrateNeon(); calc(); renderFechasEsp(); initAdminTrigger(); updateEstado(); setInterval(updateEstado,60000); setInterval(renderLotes,60000);
 
 (function hideSplash(){
   const splash=document.getElementById('splash');
