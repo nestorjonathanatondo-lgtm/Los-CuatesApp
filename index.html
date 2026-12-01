@@ -176,7 +176,6 @@ input,select,textarea{width:100%;padding:12px 14px;border-radius:16px;border:non
   <div style="margin-top:10px;font-weight:800">Hecho con ❤️ por JM Design</div>
   <div style="font-size:12px;opacity:.7;margin-top:6px"><span id="footerEmail">loscuates.tamales@gmail.com</span> • <span id="footerWA">WhatsApp 844-225-2582</span></div>
   <div style="font-size:10px;opacity:.5;margin-top:6px" id="footerBanco">Transferencia: BBVA - Titular: Los Cuates</div>
-  <button onclick="openAdmin()" style="margin-top:14px;background:none;border:1px solid #D8CBB2;border-radius:10px;padding:8px 14px;font-size:12px;font-weight:800;cursor:pointer;color:#1A1A1A">⚙️ Admin</button>
 </div>
 
 <div id="adminModal">
@@ -438,11 +437,11 @@ function copyBanco(){ let txt=`Banco: ${state.config.banco}\nCLABE: ${state.conf
 function openTicket(){ let ticket=document.getElementById('ticket').innerText; let qr=document.getElementById('qrImg').src; let logo='./assets/logo-cuates.jpg'; let terms=''; let m=ticket.match(/TÉRMINOS: [^\n]*/); if(m){ terms=m[0]; ticket=ticket.replace(m[0],'').trim(); } let w=window.open('','_blank','width=400,height=700'); w.document.write(`<html><head><meta charset=utf-8><title>${state.folio}</title><style>body{font-family:monospace;padding:24px;max-width:none;width:100%;margin:0 auto;text-align:left;box-sizing:border-box;position:relative;word-wrap:break-word;overflow-wrap:break-word}img.logo{width:90px;height:90px;border-radius:50%;object-fit:cover;margin:0 auto;display:block}h3,p{text-align:center}.ticket{border:2px dashed #999;padding:16px;margin-top:12px;position:relative;overflow:hidden}.wm{position:absolute;top:52%;left:50%;transform:translate(-50%,-50%);width:170px;height:170px;object-fit:contain;opacity:.15;pointer-events:none}pre{text-align:left;white-space:pre-wrap;word-wrap:break-word;margin:12px 0;position:relative}.terms{text-align:center;font-size:11px;margin-top:10px;position:relative}img.qr{width:180px;height:180px;margin:12px auto;display:block;position:relative}</style></head><body><img class="logo" src="${logo}"><h3>${state.config.nombre}</h3><p>Folio: ${state.folio}</p><div class="ticket"><img class="wm" src="${logo}"><pre>${ticket}</pre><div class="terms">${terms}</div><img class="qr" src="${qr}"></div></body></html>`); w.document.close(); }
 function initAdminTrigger(){
   let el=document.getElementById('footerJM');
-  let zone=document.querySelector('.footer');
-  [el,zone].forEach(node=>{ if(!node) return;
-    node.addEventListener('contextmenu',e=>e.preventDefault());
-    node.addEventListener('click',()=>{ handleTap(); if(taps>=3) openAdmin(); });
-  });
+  el.addEventListener('contextmenu',e=>e.preventDefault());
+  el.addEventListener('touchstart',e=>{e.preventDefault(); handleTap(); if(taps>=3){ holdTimer=setTimeout(()=>{openAdmin()},2000); }},{passive:false});
+  el.addEventListener('touchend',()=>clearTimeout(holdTimer));
+  el.addEventListener('mousedown',()=>{handleTap(); if(taps>=3){ holdTimer=setTimeout(()=>{openAdmin()},2000); }});
+  el.addEventListener('mouseup',()=>clearTimeout(holdTimer));
 }
 function handleTap(){ let now=Date.now(); if(now-lastTap<900){taps++}else{taps=1} lastTap=now; setTimeout(()=>{if(Date.now()-lastTap>1800)taps=0},2000); }
 function openAdmin(){ let pw=prompt('Contraseña:'); if(pw!=='1a2b3c4d'){alert('Incorrecto');taps=0;return;} document.getElementById('adminModal').classList.add('active'); taps=0; }
