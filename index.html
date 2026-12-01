@@ -88,8 +88,8 @@ input,select,textarea{width:100%;padding:12px 14px;border-radius:16px;border:non
 .kpi b{font-size:22px;color:#1A1A1A;display:block}
 .qrbox{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
 .qrbox img{border-radius:16px;box-shadow:var(--shadow)}
-.footer{max-width:1100px;margin:30px auto;padding:20px 20px 90px;text-align:center}
-.footer .jm-logo{width:54px;height:54px;border-radius:50%;box-shadow:var(--shadow);cursor:pointer;transition:transform .2s;object-fit:cover;background:#000;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.footer{max-width:1100px;margin:30px auto;padding:20px 20px 110px;text-align:center}
+.footer .jm-logo{width:72px;height:72px;border-radius:50%;box-shadow:var(--shadow);cursor:pointer;transition:transform .2s;object-fit:cover;background:#000;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .footer .jm-logo:active{transform:scale(1.2)}
 .pagos-preview{background:var(--bg);box-shadow:var(--shadow-in);border-radius:16px;padding:12px;font-size:12px;margin-top:10px}.schedule-card,.terms-card{margin-top:12px;padding:12px;border-radius:16px;background:var(--bg);box-shadow:var(--shadow-in)}
 </style>
@@ -148,10 +148,10 @@ input,select,textarea{width:100%;padding:12px 14px;border-radius:16px;border:non
     <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:800">Ver más detalles</summary><div id="ticketDetails" style="font-size:12px;margin-top:8px;opacity:.8"></div></details>
     <div class="qrbox" style="margin-top:16px"><img id="qrImg" src="" alt="Código QR del pedido" style="display:none"><div id="qrInfo" style="font-size:12px;font-weight:800"></div><div style="font-size:12px;opacity:.7">Escanea para verificar tu pedido</div></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px">
-      <button class="btn" onclick="sendWA()"><img src="./assets/icon-whatsapp-3d.png" alt="" style="width:26px;height:26px;vertical-align:middle;filter:drop-shadow(0 0 3px rgba(255,255,255,.95)) drop-shadow(0 0 7px rgba(255,255,255,.6))"> WhatsApp <span id="waNumBtn">844-225-2582</span></button>
-      <button class="btn btn2" onclick="sendEmail()"><img src="./assets/icon-email-3d.png" alt="" style="width:26px;height:26px;vertical-align:middle;filter:drop-shadow(0 0 3px rgba(255,255,255,.95)) drop-shadow(0 0 7px rgba(255,255,255,.6))"> Email</button>
-      <button class="btn" style="background:var(--verde)" onclick="copyBanco()"><img src="./assets/icon-copy-3d.png" alt="" style="width:26px;height:26px;vertical-align:middle;filter:drop-shadow(0 0 3px rgba(255,255,255,.95)) drop-shadow(0 0 7px rgba(255,255,255,.6))"> Copiar datos</button>
-      <button class="btn" style="background:#222" onclick="openTicket()"><img src="./assets/icon-ticket-3d.png" alt="" style="width:26px;height:26px;vertical-align:middle;filter:drop-shadow(0 0 3px rgba(255,255,255,.95)) drop-shadow(0 0 7px rgba(255,255,255,.6))"> Ver ticket</button>
+      <button class="btn" onclick="sendWA()"><img src="./assets/icon-whatsapp-3d.png" alt="" style="width:26px;height:26px;vertical-align:middle;filter:drop-shadow(0 1px 2px rgba(255,255,255,.55))"> WhatsApp <span id="waNumBtn">844-225-2582</span></button>
+      <button class="btn btn2" onclick="sendEmail()"><img src="./assets/icon-email-3d.png" alt="" style="width:26px;height:26px;vertical-align:middle;filter:drop-shadow(0 1px 2px rgba(255,255,255,.55))"> Email</button>
+      <button class="btn" style="background:var(--verde)" onclick="copyBanco()"><img src="./assets/icon-copy-3d.png" alt="" style="width:26px;height:26px;vertical-align:middle;filter:drop-shadow(0 1px 2px rgba(255,255,255,.55))"> Copiar datos</button>
+      <button class="btn" style="background:#222" onclick="openTicket()"><img src="./assets/icon-ticket-3d.png" alt="" style="width:26px;height:26px;vertical-align:middle;filter:drop-shadow(0 1px 2px rgba(255,255,255,.55))"> Ver ticket</button>
     </div>
   </div>
 </div>
@@ -438,10 +438,13 @@ function openTicket(){ let ticket=document.getElementById('ticket').innerText; l
 function initAdminTrigger(){
   let el=document.getElementById('footerJM');
   el.addEventListener('contextmenu',e=>e.preventDefault());
-  el.addEventListener('touchstart',e=>{e.preventDefault(); handleTap(); if(taps>=3){ holdTimer=setTimeout(()=>{openAdmin()},2000); }},{passive:false});
+  function press(e){ e.preventDefault(); handleTap(); if(taps>=3){ showToast('Mantén presionado 2 segundos'); holdTimer=setTimeout(()=>{openAdmin()},2000); } }
+  el.addEventListener('touchstart',press,{passive:false});
+  el.addEventListener('mousedown',press);
   el.addEventListener('touchend',()=>clearTimeout(holdTimer));
-  el.addEventListener('mousedown',()=>{handleTap(); if(taps>=3){ holdTimer=setTimeout(()=>{openAdmin()},2000); }});
   el.addEventListener('mouseup',()=>clearTimeout(holdTimer));
+  el.addEventListener('touchcancel',()=>clearTimeout(holdTimer));
+  el.addEventListener('mouseleave',()=>clearTimeout(holdTimer));
 }
 function handleTap(){ let now=Date.now(); if(now-lastTap<900){taps++}else{taps=1} lastTap=now; setTimeout(()=>{if(Date.now()-lastTap>1800)taps=0},2000); }
 function openAdmin(){ let pw=prompt('Contraseña:'); if(pw!=='1a2b3c4d'){alert('Incorrecto');taps=0;return;} document.getElementById('adminModal').classList.add('active'); taps=0; }
