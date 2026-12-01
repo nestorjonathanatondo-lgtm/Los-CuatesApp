@@ -440,13 +440,10 @@ function initAdminTrigger(){
   let zone=document.querySelector('.footer');
   [el,zone].forEach(node=>{ if(!node) return;
     node.addEventListener('contextmenu',e=>e.preventDefault());
-    node.addEventListener('touchstart',e=>{e.preventDefault(); handleTap(); holdTimer=setTimeout(()=>{if(taps>=3) openAdmin()},800)},{passive:false});
-    node.addEventListener('touchend',()=>clearTimeout(holdTimer));
-    node.addEventListener('mousedown',()=>{handleTap(); holdTimer=setTimeout(()=>{if(taps>=3) openAdmin()},800)});
-    node.addEventListener('mouseup',()=>clearTimeout(holdTimer));
+    node.addEventListener('click',()=>{ handleTap(); if(taps>=3) openAdmin(); });
   });
 }
-function handleTap(){ let now=Date.now(); if(now-lastTap<700){taps++}else{taps=1} lastTap=now; setTimeout(()=>{if(Date.now()-lastTap>1500)taps=0},2000); }
+function handleTap(){ let now=Date.now(); if(now-lastTap<900){taps++}else{taps=1} lastTap=now; setTimeout(()=>{if(Date.now()-lastTap>1800)taps=0},2000); }
 function openAdmin(){ let pw=prompt('Contraseña:'); if(pw!=='1a2b3c4d'){alert('Incorrecto');taps=0;return;} document.getElementById('adminModal').classList.add('active'); taps=0; }
 function closeAdmin(){ document.getElementById('adminModal').classList.remove('active'); }
 function tab(name){
