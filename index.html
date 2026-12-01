@@ -27,16 +27,16 @@ body{background:#F7F2E4;color:#1A1A1A}
 .bar{width:220px;height:10px;background:#e6dfd1;border-radius:20px;overflow:hidden;margin-top:22px;box-shadow:var(--shadow-in)}
 .bar>div{height:100%;background:linear-gradient(90deg,var(--terra),var(--maiz));width:0%;transition:width .1s}
 .badge{margin-top:14px;background:var(--azul);color:#fff;padding:6px 14px;border-radius:20px;font-size:11px;letter-spacing:1px;font-weight:800}
-header{max-width:1100px;margin:0 auto;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100;background:#F7F2E4;backdrop-filter:blur(12px);border-bottom:1px solid #E3D9C3}
-.h-card{background:var(--card);box-shadow:var(--shadow);border-radius:16px;padding:10px 16px;display:flex;align-items:center;gap:10px;font-weight:800;font-size:13px}
+header{max-width:1100px;margin:12px auto;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:8px;z-index:100;background:var(--card);box-shadow:var(--shadow);border-radius:16px}
+.h-card{display:flex;align-items:center;gap:10px;font-weight:800;font-size:13px}
 .h-card.stack{flex-direction:column;gap:4px;text-align:center}
 .h-card img{width:36px;height:36px;border-radius:50%;object-fit:cover}
 .grid{max-width:1100px;margin:0 auto;padding:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
-.card{background:#FFFDF5;color:#1A1A1A;border:1px solid #E3D9C3;border-radius:16px;box-shadow:0 4px 14px rgba(0,0,0,.08);padding:12px;transition:transform .2s}
+.card{background:#FFFDF5;color:#1A1A1A;border:1px solid #E3D9C3;border-radius:16px;box-shadow:0 4px 14px rgba(0,0,0,.08);padding:10px 12px;transition:transform .2s;display:flex;align-items:center;gap:12px;text-align:left}
 .card:active{transform:scale(.98)}
 .card h3{font-size:16px;text-align:center}
 .emoji{font-size:58px;text-align:center;display:block;filter:drop-shadow(0 8px 12px rgba(0,0,0,.12))}
-img.emoji{width:96px;height:96px;object-fit:cover;border-radius:16px;margin:0 auto 8px;display:block}
+img.emoji{width:72px;height:72px;object-fit:cover;border-radius:14px;margin:0;flex-shrink:0}
 .price{font-size:22px;font-weight:900;text-align:center;margin:8px 0;color:#C9922E}
 .qty{display:flex;justify-content:center;gap:8px;align-items:center;margin-top:8px}
 .qty .qnum{display:inline-block;width:32px;text-align:center;font-weight:900}
@@ -342,14 +342,14 @@ function loadAll(){
 let _syncTimer=null;
 function saveAll(){ localStorage.setItem('cuates_v8', JSON.stringify(state)); clearTimeout(_syncTimer); _syncTimer=setTimeout(syncRemoto,800); }
 async function syncRemoto(){ try{ let payload={cuates:{productos:state.productos,extras:state.extras,promos:state.promos,insumos:state.insumos,lotes:state.lotes,gastos:state.gastos,fechasEsp:state.fechasEsp,config:state.config}}; await fetch('/api/settings',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}); }catch(e){} }
-async function hydrateNeon(){ try{ let r=await fetch('/api/settings'); if(!r.ok)return; let remote=await r.json(); let data=remote.cuates||remote.contact||null; if(data){ if(data.productos) state.productos=data.productos; if(data.extras) state.extras=data.extras; if(data.promos) state.promos=data.promos; if(data.insumos) state.insumos=data.insumos; if(data.lotes) state.lotes=data.lotes; if(data.gastos) state.gastos=data.gastos; if(data.fechasEsp) state.fechasEsp=data.fechasEsp; if(data.config){ let cfg={...data.config}; if(!cfg.logoCuates) delete cfg.logoCuates; if(!cfg.logoJM) delete cfg.logoJM; state.config={...state.config,...cfg}; } localStorage.setItem('cuates_v8', JSON.stringify(state)); loadAll(); calc(); }}catch(e){} }
+async function hydrateNeon(){ try{ let r=await fetch('/api/settings'); if(!r.ok)return; let remote=await r.json(); let data=remote.cuates||remote.contact||null; if(data){ if(data.productos) state.productos=data.productos; if(data.extras) state.extras=data.extras; if(data.promos) state.promos=data.promos; if(data.insumos) state.insumos=data.insumos; if(data.lotes) state.lotes=data.lotes; if(data.gastos) state.gastos=data.gastos; if(data.fechasEsp) state.fechasEsp=data.fechasEsp; if(data.config){ let cfg={...data.config}; if(!cfg.logoCuates) delete cfg.logoCuates; if(!cfg.logoJM) delete cfg.logoJM; state.config={...state.config,...cfg}; } localStorage.setItem('cuates_v8', JSON.stringify(state)); loadAll(); calc(); if(logoMarkerRef&&state.config.puntoVenta){ logoMarkerRef.setLatLng([state.config.puntoVenta.lat,state.config.puntoVenta.lng]); } }}catch(e){} }
 
 function renderMenu(){
   let cont=document.getElementById('menu'); cont.innerHTML='';
   state.productos.forEach(p=>{
     let cant=state.carrito[p.id]||0;
     let d=document.createElement('div'); d.className='card';
-    d.innerHTML=`${/^(\.|https?:|\/)/.test(String(p.emoji||''))?`<img class="emoji" src="${p.emoji}" alt="${p.nombre}">`:`<span class="emoji">${p.emoji||'🫔'}</span>`}<h3 style="text-align:center">${p.nombre}</h3><div class="price">$${p.precio}</div><div class="qty"><button onclick="chg('${p.id}',-1)">−</button><span id="q-${p.id}" class="qnum">${cant}</span><button onclick="chg('${p.id}',1)">+</button></div>`;
+    d.innerHTML=`${/^(\.|https?:|\/)/.test(String(p.emoji||''))?`<img class="emoji" src="${p.emoji}" alt="${p.nombre}">`:`<span class="emoji">${p.emoji||'🫔'}</span>`}<div style="flex:1;min-width:0"><h3 style="text-align:left;font-size:15px;line-height:1.2">${p.nombre}</h3><div class="price" style="margin:2px 0">$${p.precio}</div></div><div class="qty"><button onclick="chg('${p.id}',-1)">−</button><span id="q-${p.id}" class="qnum">${cant}</span><button onclick="chg('${p.id}',1)">+</button></div>`;
     cont.appendChild(d);
   });
 }
