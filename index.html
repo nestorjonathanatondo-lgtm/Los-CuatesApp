@@ -555,11 +555,11 @@ loadAll(); hydrateNeon(); calc(); renderFechasEsp(); initAdminTrigger(); updateE
 
 setTimeout(()=>{
   try{
-    let pv=(state.config&&state.config.puntoVenta)||{lat:25.438,lng:-100.983};
-    if(!pv||typeof pv.lat!=='number'||typeof pv.lng!=='number'||isNaN(pv.lat)||isNaN(pv.lng)||Math.abs(pv.lat)>90||Math.abs(pv.lng)>180){ pv={lat:25.438,lng:-100.983}; }
+    let pv=(state.config&&state.config.puntoVenta)||{lat:25.4371152,lng:-100.99785375};
+    if(!pv||typeof pv.lat!=='number'||typeof pv.lng!=='number'||isNaN(pv.lat)||isNaN(pv.lng)||Math.abs(pv.lat)>90||Math.abs(pv.lng)>180){ pv={lat:25.4371152,lng:-100.99785375}; }
     let m=L.map('map',{zoomControl:false}).setView([pv.lat,pv.lng],13); mapRef=m;
     L.control.zoom({position:'bottomright'}).addTo(m);
-    let Recenter=L.Control.extend({options:{position:'bottomright'},onAdd:function(){ let b=L.DomUtil.create('button','leaflet-bar'); b.innerHTML='📍'; b.title='Ir al punto de venta'; b.style.cssText='width:34px;height:34px;font-size:18px;cursor:pointer;background:#FFFDF5;border:none'; b.onclick=()=>{ let c=(state.config&&state.config.puntoVenta)||{lat:25.438,lng:-100.983}; m.setView([c.lat,c.lng],15); }; L.DomEvent.disableClickPropagation(b); return b; }});
+    let Recenter=L.Control.extend({options:{position:'bottomright'},onAdd:function(){ let b=L.DomUtil.create('button','leaflet-bar'); b.innerHTML='📍'; b.title='Ir al punto de venta'; b.style.cssText='width:34px;height:34px;font-size:18px;cursor:pointer;background:#FFFDF5;border:none'; b.onclick=()=>{ let c=(state.config&&state.config.puntoVenta)||{lat:25.4371152,lng:-100.99785375}; m.setView([c.lat,c.lng],15); }; L.DomEvent.disableClickPropagation(b); return b; }});
     m.addControl(new Recenter());
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(m);
     let logoIcon=L.divIcon({html:'<img src="./assets/logo-cuates.jpg" style="width:48px;height:48px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.4)">',iconSize:[48,48],iconAnchor:[24,24],className:''});
