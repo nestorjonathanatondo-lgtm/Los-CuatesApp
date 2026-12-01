@@ -89,7 +89,7 @@ input,select,textarea{width:100%;padding:12px 14px;border-radius:16px;border:non
 .qrbox{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
 .qrbox img{border-radius:16px;box-shadow:var(--shadow)}
 .footer{max-width:1100px;margin:30px auto;padding:20px 20px 110px;text-align:center}
-.footer .jm-logo{width:72px;height:72px;border-radius:50%;box-shadow:var(--shadow);cursor:pointer;transition:transform .2s;object-fit:cover;background:#000;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.footer .jm-logo{width:72px;height:72px;border-radius:50%;box-shadow:var(--shadow);cursor:pointer;transition:transform .2s;object-fit:cover;background:#000;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;touch-action:none}
 .footer .jm-logo:active{transform:scale(1.2)}
 .pagos-preview{background:var(--bg);box-shadow:var(--shadow-in);border-radius:16px;padding:12px;font-size:12px;margin-top:10px}.schedule-card,.terms-card{margin-top:12px;padding:12px;border-radius:16px;background:var(--bg);box-shadow:var(--shadow-in)}
 </style>
@@ -441,7 +441,7 @@ function initAdminTrigger(){
   let el=document.getElementById('footerJM');
   if(!el) return;
   el.addEventListener('contextmenu',e=>e.preventDefault());
-  el.addEventListener('pointerdown',e=>{ e.preventDefault(); let now=Date.now(); if(now-lastTap<900){taps++}else{taps=1} lastTap=now; setTimeout(()=>{if(Date.now()-lastTap>1800)taps=0},2000); if(taps>=3){ showToast('Mantén presionado 2 segundos'); holdTimer=setTimeout(()=>{openAdmin()},2000); } });
+  el.addEventListener('pointerdown',e=>{ e.preventDefault(); let now=Date.now(); if(now-lastTap<1200){taps++}else{taps=1} lastTap=now; setTimeout(()=>{if(Date.now()-lastTap>1800)taps=0},2000); if(taps>=3){ showToast('Mantén presionado 2 segundos'); holdTimer=setTimeout(()=>{openAdmin()},2000); } });
   el.addEventListener('pointerup',()=>clearTimeout(holdTimer));
   el.addEventListener('pointercancel',()=>clearTimeout(holdTimer));
   el.addEventListener('pointerleave',()=>clearTimeout(holdTimer));
