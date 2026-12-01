@@ -138,10 +138,10 @@ input,select,textarea{width:100%;padding:12px 14px;border-radius:16px;border:non
     <details style="margin-top:12px"><summary style="cursor:pointer;font-weight:800">Ver más detalles</summary><div id="ticketDetails" style="font-size:12px;margin-top:8px;opacity:.8"></div></details>
     <div class="qrbox" style="margin-top:16px"><img id="qrImg" src="" alt="Código QR del pedido" style="display:none"><div id="qrInfo" style="font-size:12px;font-weight:800"></div><div style="font-size:12px;opacity:.7">Escanea para verificar tu pedido</div></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px">
-      <button class="btn" onclick="sendWA()">📱 WhatsApp <span id="waNumBtn">844-225-2582</span></button>
-      <button class="btn btn2" onclick="sendEmail()">📧 Email</button>
-      <button class="btn" style="background:var(--verde)" onclick="copyBanco()">📋 Copiar datos</button>
-      <button class="btn" style="background:#222" onclick="openTicket()">📝 Ver ticket</button>
+      <button class="btn" onclick="sendWA()"><img src="./assets/icon-whatsapp-3d.png" alt="" style="width:22px;height:22px;vertical-align:middle"> WhatsApp <span id="waNumBtn">844-225-2582</span></button>
+      <button class="btn btn2" onclick="sendEmail()"><img src="./assets/icon-email-3d.png" alt="" style="width:22px;height:22px;vertical-align:middle"> Email</button>
+      <button class="btn" style="background:var(--verde)" onclick="copyBanco()"><img src="./assets/icon-copy-3d.png" alt="" style="width:22px;height:22px;vertical-align:middle"> Copiar datos</button>
+      <button class="btn" style="background:#222" onclick="openTicket()"><img src="./assets/icon-ticket-3d.png" alt="" style="width:22px;height:22px;vertical-align:middle"> Ver ticket</button>
     </div>
   </div>
 </div>
@@ -227,7 +227,7 @@ input,select,textarea{width:100%;padding:12px 14px;border-radius:16px;border:non
       <h4>Pagos y contacto</h4>
       <label>WhatsApp con lada<input id="cfgWA" placeholder="528442252582" oninput="savePagos()"></label>
       <label>Email<input id="cfgEmail" placeholder="loscuates.tamales@gmail.com" oninput="savePagos()"></label>
-      <label>Banco<select id="cfgBanco" onchange="savePagos()"><option>BBVA</option><option>Santander</option><option>Banorte</option><option>Azteca</option><option>HSBC</option></select></label>
+      <label>Banco<select id="cfgBanco" onchange="savePagos()"><option>BBVA</option><option>Santander</option><option>Banorte</option><option>Azteca</option><option>HSBC</option><option>BanCoppel</option></select></label>
       <label>CLABE 18 dígitos<input id="cfgCLABE" placeholder="012180..." maxlength="18" oninput="savePagos()"></label>
       <label>No. Cuenta<input id="cfgCuenta" placeholder="1234567890" oninput="savePagos()"></label>
       <label>Titular<input id="cfgTitular" placeholder="Nestor Jonathan Atondo" oninput="savePagos()"></label>
@@ -500,7 +500,7 @@ setTimeout(()=>{
     let m=L.map('map',{zoomControl:false}).setView([25.438,-100.983],13);
     L.control.zoom({position:'bottomright'}).addTo(m);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(m);
-    let icon=L.divIcon({html:'<div style="font-size:32px">🫔</div>',iconSize:[40,40],className:''});
+    let icon=L.divIcon({html:'<img src="./assets/logo-cuates.jpg" style="width:48px;height:48px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.4)">',iconSize:[48,48],iconAnchor:[24,24],className:''});
     let marker=L.marker([25.438,-100.983],{icon}).addTo(m).bindPopup('Base Los Cuates');
     m.on('click',e=>{ marker.setLatLng(e.latlng); let d=m.distance([25.438,-100.983],e.latlng)/1000; document.getElementById('km').value=d.toFixed(1); calcKm(); });
   }catch(e){}
