@@ -291,7 +291,7 @@ input,select,textarea{width:100%;padding:12px 14px;border-radius:16px;border:non
       </div>
       <div id="feList" style="margin-top:12px"></div>
       <button class="btn" style="width:100%;margin-top:12px" onclick="marcarPuntoVenta()">📍 Marcar punto de venta en el mapa</button>
-      <div style="font-size:12px;opacity:.7;margin-top:6px">Toca este botón y luego toca el mapa en el lugar exacto donde vendes. El logo quedará fijo ahí.</div>
+      <div style="font-size:12px;opacity:.7;margin-top:6px">Toca este botón y luego toca el mapa en el lugar exacto donde vendes (tienes 30 segundos). El logo quedará fijo ahí.</div>
       <h4 style="margin-top:18px">📋 Pedidos</h4>
       <div id="pedProgList" style="margin-top:8px"></div>
     </div>
@@ -352,8 +352,8 @@ function loadAll(){
 }
 let _syncTimer=null;
 function saveAll(){ localStorage.setItem('cuates_v8', JSON.stringify(state)); clearTimeout(_syncTimer); _syncTimer=setTimeout(syncRemoto,800); }
-async function syncRemoto(){ try{ let payload={cuates:{productos:state.productos,extras:state.extras,promos:state.promos,insumos:state.insumos,lotes:state.lotes,gastos:state.gastos,fechasEsp:state.fechasEsp,config:state.config}}; await fetch('/api/settings',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}); }catch(e){} }
-async function hydrateNeon(){ try{ let r=await fetch('/api/settings'); if(!r.ok)return; let remote=await r.json(); let data=remote.cuates||remote.contact||null; if(data){ if(data.productos) state.productos=data.productos; if(data.extras) state.extras=data.extras; if(data.promos) state.promos=data.promos; if(data.insumos) state.insumos=data.insumos; if(data.lotes) state.lotes=data.lotes; if(data.gastos) state.gastos=data.gastos; if(data.fechasEsp) state.fechasEsp=data.fechasEsp; if(data.config){ let cfg={...data.config}; if(!cfg.logoCuates) delete cfg.logoCuates; if(!cfg.logoJM) delete cfg.logoJM; let remotePV=cfg.puntoVenta; state.config={...state.config,...cfg}; if(remotePV) state.config.puntoVenta=remotePV; } localStorage.setItem('cuates_v8', JSON.stringify(state)); loadAll(); calc(); if(logoMarkerRef&&state.config.puntoVenta){ logoMarkerRef.setLatLng([state.config.puntoVenta.lat,state.config.puntoVenta.lng]); if(mapRef) mapRef.setView([state.config.puntoVenta.lat,state.config.puntoVenta.lng],13); } }}catch(e){} }
+async function syncRemoto(){ try{ let cfg={...state.config}; if(!pvDirty) delete cfg.puntoVenta; let payload={cuates:{productos:state.productos,extras:state.extras,promos:state.promos,insumos:state.insumos,lotes:state.lotes,gastos:state.gastos,fechasEsp:state.fechasEsp,config:cfg}}; let r=await fetch('/api/settings',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}); if(r&&r.ok) pvDirty=false; }catch(e){} }
+async function hydrateNeon(){ try{ let r=await fetch('/api/settings'); if(!r.ok)return; let remote=await r.json(); let data=remote.cuates||remote.contact||null; if(data){ if(data.productos) state.productos=data.productos; if(data.extras) state.extras=data.extras; if(data.promos) state.promos=data.promos; if(data.insumos) state.insumos=data.insumos; if(data.lotes) state.lotes=data.lotes; if(data.gastos) state.gastos=data.gastos; if(data.fechasEsp) state.fechasEsp=data.fechasEsp; if(data.config){ let cfg={...data.config}; if(!cfg.logoCuates) delete cfg.logoCuates; if(!cfg.logoJM) delete cfg.logoJM; let remotePV=cfg.puntoVenta; state.config={...state.config,...cfg}; if(remotePV) state.config.puntoVenta=remotePV; } localStorage.setItem('cuates_v8', JSON.stringify(state)); loadAll(); calc(); if(logoMarkerRef&&state.config.puntoVenta){ logoMarkerRef.setLatLng([state.config.puntoVenta.lat,state.config.puntoVenta.lng]); if(mapRef&&!mapInteracted) mapRef.setView([state.config.puntoVenta.lat,state.config.puntoVenta.lng],13); } }}catch(e){} }
 
 function renderMenu(){
   let cont=document.getElementById('menu'); cont.innerHTML='';
@@ -383,7 +383,7 @@ function toggleExtra(id){
   let el=document.getElementById('q-'+id); if(el) el.textContent=state.carrito[id]||0;
   calc();
 }
-function calcKm(){ let km=parseFloat(document.getElementById('km').value||0); state.km=km; let envio=km<=0?0:Math.max(20,km*state.config.precioKm); document.getElementById('distTxt').innerText=km? km+' km • $'+envio.toFixed(0):''; calc(); }
+function calcKm(){ cancelarMapMode(); let km=parseFloat(document.getElementById('km').value||0); state.km=km; let envio=km<=0?0:Math.max(20,km*state.config.precioKm); document.getElementById('distTxt').innerText=km? km+' km • $'+envio.toFixed(0):''; calc(); }
 function calc(){
   let totalTam=0, subtotal=0;
   for(let id in state.carrito){
@@ -463,12 +463,15 @@ function sendWA(){ guardarPedido(); let ticket=document.getElementById('ticket')
 function sendEmail(){ guardarPedido(); let ticket=document.getElementById('ticket').innerText; let subject=`Comprobante ${state.folio} - ${state.config.nombre}`; window.open(`mailto:${state.config.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(ticket)}`,'_blank'); }
 function copyBanco(){ let txt=`Banco: ${state.config.banco}\nCLABE: ${state.config.clabe}\nCuenta: ${state.config.cuenta}\nTitular: ${state.config.titular}\nConcepto: ${state.config.concepto} ${state.folio}\nTotal: ${document.getElementById('total').innerText}`; navigator.clipboard.writeText(txt).then(()=>{let t=document.getElementById('toast');t.innerText='¡Copiado! ✅';t.style.display='block';setTimeout(()=>t.style.display='none',2000);}); }
 function openTicket(){ let ticket=document.getElementById('ticket').innerText; let qr=document.getElementById('qrImg').src; let logo='./assets/logo-cuates.jpg'; let terms=''; let m=ticket.match(/TÉRMINOS: [^\n]*/); if(m){ terms=m[0]; ticket=ticket.replace(m[0],'').trim(); } let w=window.open('','_blank','width=400,height=700'); w.document.write(`<html><head><meta charset=utf-8><title>${state.folio}</title><style>html,body{height:100%}body{font-family:monospace;padding:24px;max-width:none;width:100%;margin:0 auto;text-align:left;box-sizing:border-box;position:relative;word-wrap:break-word;overflow-wrap:break-word;min-height:100vh;display:flex;flex-direction:column}img.logo{width:90px;height:90px;border-radius:50%;object-fit:cover;margin:0 auto;display:block}h3,p{text-align:center}.ticket{border:2px dashed #999;padding:16px;margin-top:12px;position:relative;overflow:hidden;flex:1;display:flex;flex-direction:column;justify-content:center}.wm{position:absolute;top:52%;left:50%;transform:translate(-50%,-50%);width:170px;height:170px;object-fit:contain;opacity:.15;pointer-events:none}pre{text-align:left;white-space:pre-wrap;word-wrap:break-word;margin:12px 0;position:relative}.terms{text-align:center;font-size:11px;margin-top:10px;position:relative}img.qr{width:180px;height:180px;margin:12px auto;display:block;position:relative}</style></head><body><img class="logo" src="${logo}"><h3>${state.config.nombre}</h3><p>Folio: ${state.folio}</p><div class="ticket"><img class="wm" src="${logo}"><pre>${ticket}</pre><div class="terms">${terms}</div><img class="qr" src="${qr}"></div></body></html>`); w.document.close(); }
-let taps=0,lastTap=0,holdTimer,mapMode=false,mapRef=null,logoMarkerRef=null;
-function marcarPuntoVenta(){ mapMode=true; showToast('Arrastra el logo o toca el mapa en tu punto de venta'); document.getElementById('adminModal').classList.remove('active'); document.getElementById('map').scrollIntoView({behavior:'smooth'}); if(logoMarkerRef&&logoMarkerRef.dragging) logoMarkerRef.dragging.enable(); }
+let taps=0,lastTap=0,holdTimer,mapMode=false,mapRef=null,logoMarkerRef=null,mapModeTimer=null,mapInteracted=false,pvDirty=false;
+const PV_DEFAULT={lat:25.4363,lng:-100.9976};
+function puntoVentaActual(){ let p=(state.config&&state.config.puntoVenta)||PV_DEFAULT; if(!p||typeof p.lat!=='number'||typeof p.lng!=='number'||isNaN(p.lat)||isNaN(p.lng)||Math.abs(p.lat)>90||Math.abs(p.lng)>180) return PV_DEFAULT; return p; }
+function cancelarMapMode(){ if(mapMode){ mapMode=false; clearTimeout(mapModeTimer); showToast('Modo punto de venta cancelado'); } }
+function marcarPuntoVenta(){ mapMode=true; clearTimeout(mapModeTimer); mapModeTimer=setTimeout(()=>{ if(mapMode){ mapMode=false; showToast('Modo punto de venta cancelado'); } },30000); showToast('Toca el mapa en tu punto de venta (30 s)'); document.getElementById('adminModal').classList.remove('active'); document.getElementById('map').scrollIntoView({behavior:'smooth'}); }
 function showToast(msg){ let el=document.getElementById('toast'); el.innerText=msg; el.style.display='block'; setTimeout(()=>el.style.display='none',2000); }
 function adminTap(){ let now=Date.now(); if(now-lastTap<2500){taps++}else{taps=1} lastTap=now; clearTimeout(holdTimer); if(taps>=3){ holdTimer=setTimeout(()=>{openAdmin()},2000); } setTimeout(()=>{if(Date.now()-lastTap>3000)taps=0},3200); }
 function initAdminTrigger(){}
-function openAdmin(){ let pw=prompt('Contraseña:'); if(pw!=='1a2b3c4d'){alert('Incorrecto');taps=0;return;} document.getElementById('adminModal').classList.add('active'); taps=0; }
+function openAdmin(){ cancelarMapMode(); let pw=prompt('Contraseña:'); if(pw!=='1a2b3c4d'){alert('Incorrecto');taps=0;return;} document.getElementById('adminModal').classList.add('active'); taps=0; }
 function closeAdmin(){ document.getElementById('adminModal').classList.remove('active'); }
 function tab(name){
   document.querySelectorAll('[id^=pane-]').forEach(p=>p.style.display='none');
@@ -556,21 +559,20 @@ loadAll(); hydrateNeon(); calc(); renderFechasEsp(); initAdminTrigger(); updateE
 
 setTimeout(()=>{
   try{
-    let pv=(state.config&&state.config.puntoVenta)||{lat:25.4363,lng:-100.9976};
-    if(!pv||typeof pv.lat!=='number'||typeof pv.lng!=='number'||isNaN(pv.lat)||isNaN(pv.lng)||Math.abs(pv.lat)>90||Math.abs(pv.lng)>180){ pv={lat:25.4363,lng:-100.9976}; }
+    let pv=puntoVentaActual();
     let m=L.map('map',{zoomControl:false}).setView([pv.lat,pv.lng],13); mapRef=m;
     L.control.zoom({position:'bottomright'}).addTo(m);
-    let Recenter=L.Control.extend({options:{position:'bottomright'},onAdd:function(){ let b=L.DomUtil.create('button','leaflet-bar'); b.innerHTML='📍'; b.title='Ir al punto de venta'; b.style.cssText='width:34px;height:34px;font-size:18px;cursor:pointer;background:#FFFDF5;border:none'; b.onclick=()=>{ let c=(state.config&&state.config.puntoVenta)||{lat:25.4363,lng:-100.9976}; m.setView([c.lat,c.lng],15); }; L.DomEvent.disableClickPropagation(b); return b; }});
+    let Recenter=L.Control.extend({options:{position:'bottomright'},onAdd:function(){ let b=L.DomUtil.create('button','leaflet-bar'); b.innerHTML='📍'; b.title='Ir al punto de venta'; b.style.cssText='width:34px;height:34px;font-size:18px;cursor:pointer;background:#FFFDF5;border:none'; b.onclick=()=>{ let c=puntoVentaActual(); m.setView([c.lat,c.lng],15); }; L.DomEvent.disableClickPropagation(b); return b; }});
     m.addControl(new Recenter());
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(m);
     let logoIcon=L.divIcon({html:'<img src="./assets/logo-cuates.jpg" style="width:48px;height:48px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.4)">',iconSize:[48,48],iconAnchor:[24,24],className:''});
     logoMarkerRef=L.marker([pv.lat,pv.lng],{icon:logoIcon,interactive:false,zIndexOffset:1000}).addTo(m).bindPopup('Los Cuates - punto de venta');
     let tamalIcon=L.divIcon({html:'<img src="./assets/prod-rojo.jpg" style="width:44px;height:44px;border-radius:50%;object-fit:cover;border:3px solid #E9B7BC;box-shadow:0 2px 8px rgba(0,0,0,.4)">',iconSize:[44,44],iconAnchor:[22,22],className:''});
     let marker=L.marker([pv.lat,pv.lng],{icon:tamalIcon,draggable:true}).addTo(m).bindPopup('Tu dirección');
-    function setClient(latlng){ marker.setLatLng(latlng); let d=m.distance([pv.lat,pv.lng],latlng)/1000; document.getElementById('km').value=d.toFixed(1); calcKm(); }
-    m.on('click',e=>{ if(mapMode){ mapMode=false; pv={lat:e.latlng.lat,lng:e.latlng.lng}; state.config.puntoVenta=pv; logoMarkerRef.setLatLng([pv.lat,pv.lng]); if(logoMarkerRef.dragging) logoMarkerRef.dragging.disable(); saveAll(); syncRemoto(); showToast('Punto de venta guardado'); return; } setClient(e.latlng); });
-    logoMarkerRef.on('dragend',e=>{ if(!mapMode) return; mapMode=false; let ll=e.target.getLatLng(); pv={lat:ll.lat,lng:ll.lng}; state.config.puntoVenta=pv; if(logoMarkerRef.dragging) logoMarkerRef.dragging.disable(); saveAll(); syncRemoto(); showToast('Punto de venta guardado'); });
-    marker.on('dragend',e=>setClient(e.target.getLatLng()));
+    function setClient(latlng){ marker.setLatLng(latlng); let o=puntoVentaActual(); let d=m.distance([o.lat,o.lng],latlng)/1000; document.getElementById('km').value=d.toFixed(1); calcKm(); }
+    m.on('click',e=>{ mapInteracted=true; if(mapMode){ mapMode=false; clearTimeout(mapModeTimer); state.config.puntoVenta={lat:e.latlng.lat,lng:e.latlng.lng}; pvDirty=true; logoMarkerRef.setLatLng([e.latlng.lat,e.latlng.lng]); saveAll(); showToast('Punto de venta guardado'); return; } setClient(e.latlng); });
+    marker.on('dragend',e=>{ mapInteracted=true; setClient(e.target.getLatLng()); });
+    m.on('dragstart',()=>{ mapInteracted=true; });
   }catch(e){}
 },800);
 </script>
